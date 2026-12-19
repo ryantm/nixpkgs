@@ -6,13 +6,11 @@ Version 27.05pre
 
 ## Getting started
 
-* [](#getting-started)
 * [](#chap-first-package)
 * [](#dev-environments)
 
 ## Using Nixpkgs
 
-* [](#part-using)
 * [](#how-channels-work)
 * [](#chap-platform-support)
 * [](#chap-packageconfig)
@@ -21,7 +19,6 @@ Version 27.05pre
 
 ## Standard environment
 
-* [](#part-stdenv)
 * [](#chap-stdenv)
 * [](#chap-meta)
 * [](#chap-passthru)
@@ -84,7 +81,6 @@ Version 27.05pre
 
 ## Toolchains
 
-* [](#part-toolchains)
 * [](#chap-toolchains)
 
 ## Build helpers
@@ -95,7 +91,7 @@ Version 27.05pre
 * [](#chap-trivial-builders)
 * [](#chap-testers)
 * [](#chap-devShellTools)
-* [](#chap-special)
+* Special build helpers
   * [](#sec-buildEnv)
   * [](#sec-fakeNss)
   * [](#sec-fhs-environments)
@@ -104,7 +100,7 @@ Version 27.05pre
   * [](#sec-vm-tools)
   * [](#sec-checkpoint-build)
   * [](#sec-pkgs-mkProtonBinDerivation)
-* [](#chap-images)
+* Images
   * [](#sec-pkgs-appimageTools)
   * [](#sec-pkgs-dockerTools)
   * [](#sec-pkgs-ociTools)
@@ -214,7 +210,6 @@ Version 27.05pre
 
 ## Reference
 
-* [](#id-1.4)
 * [](#chap-functions)
   * [](#sec-functions-library)
     * [](#sec-functions-library-asserts)
@@ -246,7 +241,6 @@ Version 27.05pre
 
 ## Interoperability Standards
 
-* [](#part-interoperability)
 * [](#chap-interop-cyclonedx)
   * [`nix` namespace](#sec-interop.cylonedx-nix)
   * [`nix:narinfo`](#sec-interop.cylonedx-narinfo)

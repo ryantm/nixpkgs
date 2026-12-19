@@ -11,7 +11,7 @@ FENCED_DIV_RE = re.compile(r"^(\s*):::\s*\{#([^\s.}]+)\s+\.([^\s.}]+)\}\s*$")
 HEADING_RE = re.compile(r"^(#{1,6})(\s+.*)$")
 
 
-def format_description(text: str) -> str:
+def format_description(text: str, heading_shift: int = 2) -> str:
     lines = text.splitlines()
     out = []
     in_fence = False
@@ -34,7 +34,7 @@ def format_description(text: str) -> str:
                 continue
             m_head = HEADING_RE.match(line)
             if m_head:
-                level = min(6, len(m_head.group(1)) + 2)
+                level = min(6, len(m_head.group(1)) + heading_shift)
                 out.append("#" * level + m_head.group(2))
                 continue
             out.append(line)
@@ -62,9 +62,15 @@ def render_lib_docs(lib_functions_json: pathlib.Path, out_dir: pathlib.Path) -> 
     out_dir.mkdir(parents=True, exist_ok=True)
     for group in data["groups"]:
         gid = group["id"]
-        desc = group.get("description")
-        title = f"`lib.{gid}`: {desc}" if desc else f"`lib.{gid}`"
-        parts = [f"# {title} {{#sec-functions-library-{gid}}}\n"]
+        desc = (group.get("description") or "").strip()
+        if desc and "\n" not in desc:
+            parts = [f"# `lib.{gid}`: {desc} {{#sec-functions-library-{gid}}}\n"]
+        else:
+            parts = [f"# `lib.{gid}` {{#sec-functions-library-{gid}}}\n"]
+            if desc:
+                parts.append("\n")
+                parts.append(format_description(desc, heading_shift=1))
+                parts.append("\n")
         for entry in entries_by_group.get(gid, []):
             entry_id = entry["id"]
             attr_path = entry.get("attrPath", entry_id)
