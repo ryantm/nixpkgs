@@ -11,14 +11,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pytouchline-extended";
-  version = "1.3.1";
+  version = "1.4.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "brondum";
     repo = "pytouchline";
     tag = finalAttrs.version;
-    hash = "sha256-96kdzMwMVm2mxdVjofolJSriyDznaniw/1AinDC5bGE=";
+    hash = "sha256-lRvP5BmpjWKOnWfnJGaZem7tkVoZWn/LU8Neu6bmykM=";
   };
 
   postPatch = ''

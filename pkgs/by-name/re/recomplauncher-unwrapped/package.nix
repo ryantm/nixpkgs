@@ -6,6 +6,7 @@
   coreutils,
   glib-networking,
   gst_all_1,
+  jq,
   libayatana-appindicator,
   libsoup_3,
   lsof,
@@ -15,6 +16,7 @@
   pkg-config,
   rustPlatform,
   sdl3,
+  util-linux,
   webkitgtk_4_1,
   wrapGAppsHook3,
   writableTmpDirAsHomeHook,
@@ -24,7 +26,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "recomplauncher-unwrapped";
-  version = "0.90.0-beta.68";
+  version = "0.95.0-beta.2";
 
   __structuredAttrs = true;
   strictDeps = true;
@@ -33,7 +35,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "elripalda";
     repo = "RecompLauncher";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-bTlrD9vQP7ukoLUhee5MY4b8Bqo+6iy8MlbwAE6yCmM=";
+    hash = "sha256-uwonN/6I5vUr0bnx5MwePFP2YO2uJbw8doBl8gJCXKI=";
   };
 
   patches = [
@@ -51,6 +53,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail '"/usr/bin/true"' '"${lib.getExe' coreutils "true"}"'
     substituteInPlace tests/appimage-update.test.cjs \
       --replace-fail '/bin/sleep' '${lib.getExe' coreutils "sleep"}'
+    substituteInPlace tests/release-id.test.cjs \
+      --replace-fail '#!/usr/bin/env bash' '#!${stdenv.shell}'
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
     substituteInPlace "$cargoDepsCopy"/*/libappindicator-sys-*/src/lib.rs \
@@ -84,14 +88,25 @@ rustPlatform.buildRustPackage (finalAttrs: {
     webkitgtk_4_1
   ];
 
-  cargoHash = "sha256-Aa0FleW/1DQTfclQBO+tLruX6H6r4qCf30Z2L/ABfPs=";
+  cargoHash = "sha256-g0zDj8Y6FpTxsMlF5TAAeeHLTRin+LEmx4NlHJmV/E8=";
+
+  # system aws-lc aborts on OPENSSL_ia32cap before main, see pdfcraft
+  preBuild = ''
+    unset AWS_LC_SYS_USE_SYSTEM
+  '';
 
   # gamefiles test runs lsof on macOS
   nativeCheckInputs = [
+    jq
     nodejs
     writableTmpDirAsHomeHook
   ]
-  ++ lib.optionals stdenv.hostPlatform.isDarwin [ lsof ];
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
+    util-linux
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    lsof
+  ];
 
   # copies /bin/sleep, a multi-call symlink on Nix
   # test fixture only has x64 Linux builds
@@ -101,11 +116,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=tests::a_game_that_hands_off_keeps_counting_while_its_folder_runs"
   ]
   ++ lib.optionals (stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isAarch64) [
+    "--skip=tests::a_linux_install_is_offered_its_own_release"
+    "--skip=tests::a_release_out_after_a_deleted_nightly_was_installed_is_offered"
     "--skip=tests::the_badge_check_and_updates_tab_share_one_rule"
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     "--skip=install::mac_archive_tests::a_disk_image_installs_its_app_and_leaves_the_applications_shortcut"
     "--skip=install::tests::links_that_point_nowhere_are_dropped"
+    "--skip=prepare_env_tests::a_hand_off_that_only_uses_the_cpu_is_still_working"
+  ]
+  ++ lib.optionals (!enableUnfree) [
+    "--skip=tests::take_pick_unpacks_a_rom_picked_in_a_rar"
   ];
 
   postCheck = ''

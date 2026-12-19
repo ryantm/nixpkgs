@@ -8,14 +8,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "iamdata";
-  version = "0.1.202611271";
+  version = "0.1.202612191";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "act-security-labs";
     repo = "iam-data-python";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-5l5IaN3Je2ckkwSgSLxcs5uEmlNiVL6z++MZGOR/LbY=";
+    hash = "sha256-ptngVmRz5T2pQpIMBEiZY3z02kNbPzR1WhSJZavF0qc=";
   };
 
   __darwinAllowLocalNetworking = true;

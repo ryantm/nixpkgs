@@ -1,6 +1,5 @@
 {
   lib,
-  stdenv,
   stdenvNoCC,
   fetchFromGitHub,
   buildDotnetModule,
@@ -20,7 +19,7 @@
   applyPatches,
 }:
 let
-  version = "3.0.2.5780";
+  version = "3.1.0.5799";
   # The dotnet8 compatibility patches also change `yarn.lock`, so we must pass
   # the already patched lockfile to `fetchYarnDeps`.
   src = applyPatches {
@@ -28,7 +27,7 @@ let
       owner = "Prowlarr";
       repo = "Prowlarr";
       tag = "v${version}";
-      hash = "sha256-XcWsTEf5WlJjgAy0BQIVWzr2VMU0p9Tpzb6nby2XMJo=";
+      hash = "sha256-9QXMbLf9gF+01oZnBWqc3GKxIETNUsnfJtisYjQfEV0=";
     };
     postPatch = ''
       mv src/NuGet.config NuGet.Config
@@ -75,7 +74,7 @@ buildDotnetModule {
   dotnet-sdk = dotnetCorePackages.sdk_10_0;
   dotnet-runtime = dotnetCorePackages.aspnetcore_10_0;
 
-  doCheck = !stdenv.hostPlatform.isDarwin;
+  doCheck = true;
 
   __darwinAllowLocalNetworking = true; # for tests
 

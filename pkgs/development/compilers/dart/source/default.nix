@@ -23,7 +23,7 @@
 }:
 
 let
-  version = "3.14.1";
+  version = "3.14.3";
 
   tools = callPackage ../../flutter/engine/tools.nix { inherit (stdenv) hostPlatform buildPlatform; };
 
@@ -62,6 +62,8 @@ let
       writableTmpDirAsHomeHook
     ];
 
+    strictDeps = true;
+
     env = {
       NIX_SSL_CERT_FILE = "${cacert}/etc/ssl/certs/ca-bundle.crt";
       GIT_SSL_CAINFO = "${cacert}/etc/ssl/certs/ca-bundle.crt";
@@ -74,7 +76,7 @@ let
 
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
-    outputHash = "sha256-uLZKzNnpNdPDOf//c5Wa3rqqs6N/BILhR7qByDqFBaA=";
+    outputHash = "sha256-63wZxKpWLKqwtle+zOr/T/y3FfODWIWjA6aCCabH/Nw=";
 
     buildCommand = ''
       mkdir source
@@ -117,6 +119,8 @@ let
       find . -name "*.pyc" -delete
       cp --recursive sdk $out
     '';
+
+    __structuredAttrs = true;
   });
 in
 dart-bin.overrideAttrs (oldAttrs: {

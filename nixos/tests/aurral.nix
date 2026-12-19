@@ -29,12 +29,18 @@
     machine.wait_for_open_port(3001)
 
     machine.succeed('curl --fail http://localhost:3001/api/health')
+    machine.succeed('curl --fail http://localhost:3001/')
+
+    api = "http://localhost:3001/api"
+    credentials = json.dumps({"authUser": "admin", "authPassword": "test-password"})
+    account = machine.succeed(f"curl -fsS --json {shlex.quote(credentials)} {api}/onboarding/complete")
+    auth = f"Authorization: Bearer {json.loads(account)['token']}"
+
+    with subtest("Connect advertises a LAN address"):
+        status = machine.succeed(f"curl -fsS -H '{auth}' {api}/connect")
+        assert json.loads(status)["lanHints"], status
 
     with subtest("Packaged and user-installed plugins coexist"):
-        api = "http://localhost:3001/api"
-        credentials = json.dumps({"authUser": "admin", "authPassword": "test-password"})
-        account = machine.succeed(f"curl -fsS --json {shlex.quote(credentials)} {api}/onboarding/complete")
-        auth = f"Authorization: Bearer {json.loads(account)['token']}"
         machine.succeed(
             "runuser -u aurral -- cp -r --no-preserve=mode "
             "${pkgs.aurralPlugins.setlists} /var/lib/aurral/plugins/setlists"

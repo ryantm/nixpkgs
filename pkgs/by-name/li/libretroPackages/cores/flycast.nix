@@ -8,13 +8,13 @@
 }:
 mkLibretroCore {
   core = "flycast";
-  version = "0-unstable-2026-11-22";
+  version = "0-unstable-2026-12-12";
 
   src = fetchFromGitHub {
     owner = "flyinghead";
     repo = "flycast";
-    rev = "105342d53fc181493cd372c8f1ebf5c49621ed1a";
-    hash = "sha256-sMbv3q5dOHjUYWX5kgwC/xcwFh8ANrR8q7D1tokDLdg=";
+    rev = "3ca60892cc2d852cec41a49f9398ec0cf22ed15b";
+    hash = "sha256-77VchoBnMh3y722XhAlK8RLNZQyUjKWMhrcg00+DmIc=";
     fetchSubmodules = true;
   };
 

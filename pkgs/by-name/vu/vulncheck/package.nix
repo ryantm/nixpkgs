@@ -9,7 +9,7 @@
 
 buildGoModule (finalAttrs: {
   pname = "vulncheck";
-  version = "1.3.0";
+  version = "1.4.1";
 
   __structuredAttrs = true;
 
@@ -17,12 +17,12 @@ buildGoModule (finalAttrs: {
     owner = "vulncheck-oss";
     repo = "cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Pi0NyfCK+v3XeiouV52ykylcEITAbO/eucsU5U46i0E=";
+    hash = "sha256-KlhwAw0FpYsmaBmfA7Y0K62INMBWCKOVMUS9S1/D254=";
   };
 
   subPackages = [ "cmd/vulncheck/" ];
 
-  vendorHash = "sha256-UkjaVXGa5BL2QJfBGcQOFLV3LgrmtfqtGw4yQkqvr4c=";
+  vendorHash = "sha256-kH0a2GN8+vuFO01y/hsl4xaMkUJfAmXDppwVRoCnxXA=";
 
   nativeCheckInputs = [ writableTmpDirAsHomeHook ];
 

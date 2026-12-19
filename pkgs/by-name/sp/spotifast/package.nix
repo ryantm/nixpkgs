@@ -38,20 +38,20 @@ let
     libpulseaudio
   ];
 in
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "spotifast";
-  version = "0.17.2";
+  version = "0.17.3";
 
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "crmne";
     repo = "spotifast";
-    tag = "v${version}";
-    hash = "sha256-ccMYbLHgoHYzb+ikQgfegheLNTB6t6Bx7o9VAoqlPCg=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-vWzI8anVhhBqjB9/djYZ4B3u2aB9XIqgNPz3TIYvzVI=";
   };
 
-  cargoHash = "sha256-2mPuPkJn+46rhbJzjnCK14otZne9BwgNxP1e5b8Z65k=";
+  cargoHash = "sha256-gOJarFseeOUxhwEE+Y2wqwhjX0BVmDrF5/R8epPJ6uQ=";
 
   # projectm-sys only searches lib, while CMake may otherwise install to lib64.
   postPatch = ''
@@ -104,8 +104,14 @@ rustPlatform.buildRustPackage rec {
 
   postFixup =
     lib.optionalString stdenv.hostPlatform.isLinux ''
+      # Soloist only uses PipeWire if it finds client.conf in /usr/share/pipewire,
+      # /etc/pipewire or $PIPEWIRE_CONFIG_DIR; otherwise it falls back to libpulse,
+      # skips Spotifast's processing sink and the EQ/balance/visualizers get no audio.
+      # Side effect: Spotifast skips client.conf.d drop-ins in /etc/pipewire and
+      # ~/.config/pipewire.
       wrapProgram $out/bin/spotifast \
-        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibraries}
+        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibraries} \
+        --set-default PIPEWIRE_CONFIG_DIR ${pipewire}/share/pipewire
     ''
     + lib.optionalString stdenv.hostPlatform.isDarwin ''
       rcodesign sign "$out/Applications/Spotifast.app"
@@ -117,6 +123,8 @@ rustPlatform.buildRustPackage rec {
         $out/share/applications/spotifast.desktop
       install -Dm644 packaging/icons/spotifast.svg \
         $out/share/icons/hicolor/scalable/apps/spotifast.svg
+      install -Dm644 packaging/flatpak/rocks.spotifast.Spotifast.metainfo.xml \
+        -t $out/share/metainfo
     ''
     + lib.optionalString stdenv.hostPlatform.isDarwin ''
       app="$out/Applications/Spotifast.app/Contents"
@@ -126,8 +134,8 @@ rustPlatform.buildRustPackage rec {
       cp "$out/bin/spotifast" "$app/MacOS/$executable"
       icnsify packaging/macos/icon-1024.png -o "$app/Resources/spotifast.icns"
       substitute packaging/macos/Info.plist "$app/Info.plist" \
-        --replace-fail __VERSION__ "${version}" \
-        --replace-fail __BUILD__ "${lib.head (lib.splitString "-" version)}" \
+        --replace-fail __VERSION__ "${finalAttrs.version}" \
+        --replace-fail __BUILD__ "${lib.head (lib.splitString "-" finalAttrs.version)}" \
         --replace-fail __EXECUTABLE__ "$executable" \
         --replace-fail __IDENTIFIER__ "$identifier"
     '';
@@ -143,10 +151,10 @@ rustPlatform.buildRustPackage rec {
   meta = {
     description = "Fast native Spotify client with local playback and Spotify Connect";
     homepage = "https://spotifast.rocks";
-    changelog = "https://github.com/crmne/spotifast/releases/tag/v${version}";
+    changelog = "https://github.com/crmne/spotifast/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ DmitrySkibitsky ];
     mainProgram = "spotifast";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };
-}
+})

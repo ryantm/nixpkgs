@@ -354,6 +354,14 @@ with haskellLib;
   # https://codeberg.org/fgaz/changelog-d/pulls/27
   changelog-d = doJailbreak super.changelog-d;
 
+  # 2026-12-01: Allow Cabal-syntax 3.14, bundled with GHC 9.12
+  # https://github.com/phadej/spdx/issues/64
+  spdx = doJailbreak super.spdx;
+
+  # 2026-12-01: Allow time >= 1.14
+  # https://github.com/hadolint/language-docker/issues/121
+  language-docker = doJailbreak super.language-docker;
+
   # network < 3.2.8
   # bound only required when running under WINE: https://github.com/haskell/network/issues/604
   iserv-proxy = doJailbreak super.iserv-proxy;
@@ -1352,7 +1360,16 @@ with haskellLib;
   alex = overrideCabal (drv: {
     testSystemDepends = (drv.testSystemDepends or [ ]) ++ [ pkgs.which ];
     preCheck = ''export PATH="$PWD/dist/build/alex:$PATH"'';
+    configureFlags =
+      (drv.configureFlags or [ ])
+      ++ lib.optional ((super.ghc.baseFlavour or null) == "quick") "--disable-optimization";
   }) super.alex;
+
+  doctemplates = overrideCabal (drv: {
+    configureFlags =
+      (drv.configureFlags or [ ])
+      ++ lib.optional ((super.ghc.baseFlavour or null) == "quick") "--disable-optimization";
+  }) super.doctemplates;
 
   # 2025-01-27: allow aeson >= 2.2, 9.8 versions of text and bytestring
   dhall-json = doJailbreak super.dhall-json;
@@ -1396,25 +1413,6 @@ with haskellLib;
   json-alt = doJailbreak super.json-alt;
 
   gargoyle-postgresql-nix = addBuildTool pkgs.postgresql super.gargoyle-postgresql-nix;
-
-  # PortMidi needs an environment variable to have ALSA find its plugins:
-  # https://github.com/NixOS/nixpkgs/issues/6860
-  PortMidi = overrideCabal (drv: {
-    patches = (drv.patches or [ ]) ++ [
-      ./patches/portmidi-alsa-plugins.patch
-      # Fixes compilation with GCC15 which defaults to C23
-      # https://github.com/PortMidi/PortMidi-haskell/pull/24
-      (pkgs.fetchpatch {
-        name = "PortMidi-C23.patch";
-        url = "https://github.com/PortMidi/PortMidi-haskell/commit/24b6ce1c77137b055ae57a99080d5f1616490197.patch";
-        sha256 = "sha256-PqnWA/DMW00Gtfa4YDV6iC/MXwQ3gFsNESbx+daw4C4=";
-      })
-    ];
-    postPatch = (drv.postPatch or "") + ''
-      substituteInPlace portmidi/pm_linux/pmlinuxalsa.c \
-        --replace @alsa_plugin_dir@ "${pkgs.alsa-plugins}/lib/alsa-lib"
-    '';
-  }) super.PortMidi;
 
   scat = overrideCabal (drv: {
     patches = [
@@ -1634,6 +1632,10 @@ with haskellLib;
   # Support GHC >= 9.12.3 || >= 9.14.1
   # Patch from https://github.com/gtk2hs/gtk2hs/pull/349
   glib = appendPatches [ ./patches/glib-support-rts-at-least-9.12.3-and-9.14.patch ] super.glib;
+
+  # Too strict upper bound on optparse-applicative (<0.19)
+  # https://github.com/Gabriella439/bench/pull/55
+  bench = doJailbreak super.bench;
 
   # Too strict upper bound on tasty-hedgehog (<1.5)
   # https://github.com/typeclasses/ascii-predicates/pull/1
@@ -2131,6 +2133,20 @@ with haskellLib;
   # Too strict bound on hspec (<2.11)
   utf8-light = doJailbreak super.utf8-light;
 
+  calligraphy = appendPatches [
+    (fetchpatch {
+      name = "support-ghc-912.patch";
+      url = "https://github.com/jonascarpay/calligraphy/commit/c9460275cad58e98be590a4fe5d257722703ed7f.patch";
+      hash = "sha256-xxzOA6UlENKH000YYA1Hfkaov0Osc/lNb6Zw8IKd5U4=";
+    })
+    (fetchpatch {
+      name = "support-ghc-914.patch";
+      url = "https://github.com/jonascarpay/calligraphy/commit/546980f7eeeb2a3f34f56d6db0e2235aec09d683.patch";
+      includes = [ "src/*" ];
+      hash = "sha256-1WGvlxjimPTib9Ww9XRwkEERqUKQe9iFyIaHm6sjqfA=";
+    })
+  ] super.calligraphy;
+
   # BSON defaults to requiring network instead of network-bsd which is
   # required nowadays: https://github.com/mongodb-haskell/bson/issues/26
   bson = appendConfigureFlag "-f-_old_network" (
@@ -2232,6 +2248,43 @@ with haskellLib;
     else
       super.cryptohash-sha256;
 
+  # The release on Hackage predates aeson 2.
+  duckling = lib.pipe (super.duckling.override { regex-pcre = self.regex-pcre-builtin; }) [
+    (warnAfterVersion "0.2.0.0")
+    (overrideSrc {
+      version = "0.2.0.1-unstable-2026-03-15";
+      src = pkgs.fetchFromGitHub {
+        owner = "facebook";
+        repo = "duckling";
+        rev = "59a13ff87b1aa8be6b93d387244f8636b26185c5";
+        hash = "sha256-/oxkx8ES5Tz2pmV2lYNXUjkEwdaCN+gdzqSIMatCUsg=";
+      };
+    })
+    doJailbreak
+    # text >= 2 is UTF-8 inside, and deepseq >= 1.5 exports a clashing `Unit`.
+    # https://github.com/facebook/duckling/pull/755
+    (appendPatches [
+      (pkgs.fetchpatch {
+        name = "duckling-text-2.patch";
+        url = "https://github.com/facebook/duckling/commit/f22e3cdd7b77977fe3e9ec75fccd9a0f79c47f97.patch";
+        hash = "sha256-lFICp4qW5Vm6F0cXjSlIILYcEjzXrG+5I6YjFaOGuEU=";
+      })
+      (pkgs.fetchpatch {
+        name = "duckling-deepseq-unit.patch";
+        url = "https://github.com/facebook/duckling/commit/26c6a2a06104a086d44131724b2b87892aee84ee.patch";
+        hash = "sha256-YPxuxSw1kbrCrk1TDJvnVHnOUufzuPgdNDsFQSIv0kM=";
+      })
+    ])
+    (overrideCabal (drv: {
+      # regex-pcre links against pcre (v1), which has been removed from nixpkgs.
+      # This runs before jailbreak-cabal (start of postPatch) drops the bounds matched on.
+      prePatch = (drv.prePatch or "") + ''
+        substituteInPlace duckling.cabal \
+          --replace-fail 'regex-pcre              >=' 'regex-pcre-builtin      >='
+      '';
+    }))
+  ];
+
   # Fixes compilation with GHC 9.0 and above
   # https://hub.darcs.net/shelarcy/regex-compat-tdfa/issue/3
   regex-compat-tdfa =
@@ -2314,19 +2367,10 @@ with haskellLib;
     ))
   ];
 
-  # Test failures on various archs
-  # https://github.com/kazu-yamamoto/crypton/issues/49
+  # stream-cipher -> ChaCha* tests fail on 1.0.6. Needs attempts on a more up-to-date release.
   crypton = dontCheckIf (
     pkgs.stdenv.hostPlatform.isPower64 && pkgs.stdenv.hostPlatform.isBigEndian
   ) super.crypton;
-
-  # Test failures on at least ppc64
-  # https://github.com/kazu-yamamoto/crypton-certificate/issues/25
-  # Likely related to the issues in crypton
-  # https://github.com/kazu-yamamoto/crypton/issues/49
-  crypton-x509-validation = dontCheckIf (
-    pkgs.stdenv.hostPlatform.isPower64 && pkgs.stdenv.hostPlatform.isBigEndian
-  ) super.crypton-x509-validation;
 
   crypton-x509-system = overrideCabal (drv: {
     # Case sensitive when doing cross-compilation to windows
@@ -2334,12 +2378,6 @@ with haskellLib;
       substituteInPlace crypton-x509-system.cabal --replace-fail "Crypt32" "crypt32"
     '';
   }) super.crypton-x509-system;
-
-  # Likely fallout from the crypton issues
-  # exception: HandshakeFailed (Error_Protocol "bad PubKeyALG_Ed448 signature for ecdhparams" DecryptError)
-  tls = dontCheckIf (
-    pkgs.stdenv.hostPlatform.isPower64 && pkgs.stdenv.hostPlatform.isBigEndian
-  ) super.tls;
 
   # Too strict bounds on text and tls
   # https://github.com/barrucadu/irc-conduit/issues/54
@@ -3213,6 +3251,10 @@ with haskellLib;
   # and therefore aren't uploaded to hackage
   # Needs to be fixed upstream
   haskore = dontCheck (doJailbreak super.haskore);
+
+  # Allow containers >= 0.6 https://github.com/Euterpea/Euterpea2/issues/72
+  # Allow PortMidi == 0.2.0.1 https://github.com/Euterpea/Euterpea2/issues/73
+  Euterpea = doJailbreak super.Euterpea;
 
   # 2025-07-10: Hackage release is outdated, https://github.com/portnov/libssh2-hs/issues/77
   libssh2 = overrideSrc {

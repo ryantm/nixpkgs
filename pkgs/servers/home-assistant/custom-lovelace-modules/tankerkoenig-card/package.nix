@@ -6,16 +6,16 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "tankerkoenig-card";
-  version = "1.9.5";
+  version = "1.12.0";
 
   src = fetchFromGitHub {
     owner = "timmaurice";
     repo = "lovelace-tankerkoenig-card";
     tag = finalAttrs.version;
-    hash = "sha256-m/SjFSgJH/1exqmwzIO2doP3mNi3cESLhyKO5RkkBbU=";
+    hash = "sha256-ZA+w8Txd1kOjTwxYMRkAhTo+heAUzlEj8BS1v/hXwIw=";
   };
 
-  npmDepsHash = "sha256-ouiQNz5Koz764Gf2Z1+LzobComnZmYQWOrIuMLhLtF4=";
+  npmDepsHash = "sha256-aBR8of1WgRm6Xx6jBNa1oje5UO6lPNOP0cFNfbBk+Ts=";
 
   installPhase = ''
     runHook preInstall

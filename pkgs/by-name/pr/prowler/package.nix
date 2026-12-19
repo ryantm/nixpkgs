@@ -8,19 +8,23 @@
 
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "prowler";
-  version = "5.52.0";
+  version = "5.55.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "prowler-cloud";
     repo = "prowler";
     tag = finalAttrs.version;
-    hash = "sha256-nL4qnSgrlf238F4ZwycGkVMvH79TKX3MfJ3Sh3W6wuI=";
+    hash = "sha256-+SAmLHKMvid0tkR7ktYusTrsx48pjOsYTGbOHwxXv3M=";
   };
 
   postPatch = ''
     substituteInPlace pyproject.toml \
       --replace-fail "hatchling==1.32.0" "hatchling"
+    substituteInPlace prowler/providers/azure/azure_provider.py \
+      --replace-fail \
+        "from azure.mgmt.resource import ResourceManagementClient" \
+        "from azure.mgmt.resource.resources import ResourceManagementClient"
   '';
 
   pythonRelaxDeps = true;

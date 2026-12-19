@@ -212,6 +212,7 @@ let
       parseque = callPackage ../development/rocq-modules/parseque { };
       pocklington = callPackage ../development/rocq-modules/pocklington { };
       QuickChick = callPackage ../development/rocq-modules/QuickChick { };
+      read-file = callPackage ../development/rocq-modules/read-file { };
       reglang = callPackage ../development/rocq-modules/reglang { };
       relation-algebra = callPackage ../development/rocq-modules/relation-algebra { };
       rewriter = callPackage ../development/rocq-modules/rewriter { };
@@ -282,6 +283,7 @@ let
         })
       );
       vst-ora = callPackage ../development/rocq-modules/vst-ora { };
+      VSTlib = callPackage ../development/rocq-modules/VSTlib { };
       wasmcert = callPackage ../development/rocq-modules/wasmcert { };
       waterproof = callPackage ../development/rocq-modules/waterproof { };
       zorns-lemma = callPackage ../development/rocq-modules/zorns-lemma { };
@@ -342,6 +344,6 @@ rec {
   rocqPackages_9_2 = mkRocqPackages rocq-core_9_2;
   rocqPackages_9_3 = mkRocqPackages rocq-core_9_3;
 
-  rocqPackages = lib.recurseIntoAttrs rocqPackages_9_1;
+  rocqPackages = lib.recurseIntoAttrs rocqPackages_9_3;
   rocq-core = rocqPackages.rocq-core;
 }

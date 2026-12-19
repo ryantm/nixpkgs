@@ -546,6 +546,20 @@ builtins.intersectAttrs super {
     ];
   }) super.esqueleto-postgis;
 
+  secretspec = overrideCabal (drv: {
+    # cabal2nix selects the CLI for extra-libraries: secretspec.
+    librarySystemDepends = [ ];
+    libraryPkgconfigDepends = [ pkgs.libsecretspec ];
+    configureFlags = (drv.configureFlags or [ ]) ++ [ "-fuse-pkg-config" ];
+
+    # The Hackage tarball omits the conformance fixtures.
+    preCheck = (drv.preCheck or "") + ''
+      export HOME="$TMPDIR"
+      mkdir -p ../conformance
+      ln -s ${pkgs.libsecretspec.src}/conformance/fixtures ../conformance/fixtures
+    '';
+  }) super.secretspec;
+
   shelly = overrideCabal (drv: {
     # /usr/bin/env is unavailable in the sandbox
     preCheck = drv.preCheck or "" + ''
@@ -2198,6 +2212,16 @@ builtins.intersectAttrs super {
     dear-imgui
     libremidi
     ;
+
+  # Prefer using pkg-config to find system libs
+  PortMidi = lib.pipe super.PortMidi [
+    (disableCabalFlag "vendoredC")
+    # Use pkg-config
+    (enableCabalFlag "pkgConfig")
+    (overrideCabal (drv: {
+      libraryPkgconfigDepends = drv.libraryPkgconfigDepends or [ ] ++ drv.librarySystemDepends;
+    }))
+  ];
 
   webkit2gtk3-javascriptcore = lib.pipe super.webkit2gtk3-javascriptcore [
     (addBuildDepend pkgs.libxtst)

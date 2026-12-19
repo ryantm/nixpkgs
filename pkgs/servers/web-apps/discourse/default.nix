@@ -12,6 +12,7 @@
 
   defaultGemConfig,
   ruby_3_4,
+  bashNonInteractive,
   pkg-config,
   oniguruma,
   fetchzip,
@@ -56,13 +57,13 @@
 }:
 
 let
-  version = "2026.10.2";
+  version = "2026.10.3";
 
   src = fetchFromGitHub {
     owner = "discourse";
     repo = "discourse";
     tag = "v${version}";
-    hash = "sha256-MhNm5htlCXXO/oCKzyr2EZxXQczqsWhjtM0KUcJ/S1Q=";
+    hash = "sha256-03JU1sLPfb4R1bdHhCZIrl78quqrrboJpKB8BakJ7GQ=";
   };
 
   pnpm = pnpm_12;
@@ -168,6 +169,8 @@ let
     runCommand "discourse-rake"
       {
         nativeBuildInputs = [ makeWrapper ];
+        strictDeps = true;
+        __structuredAttrs = true;
       }
       ''
         mkdir -p $out/bin
@@ -486,10 +489,15 @@ let
     inherit version src;
 
     buildInputs = [
+      bashNonInteractive
+      nodejs-slim_22
       rubyEnv
       rubyEnv.wrappedRuby
       rubyEnv.bundler
     ];
+
+    strictDeps = true;
+    __structuredAttrs = true;
 
     patches = [
       # Load a separate NixOS site settings file

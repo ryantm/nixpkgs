@@ -25,16 +25,13 @@
   pipewireSupport ? stdenv.hostPlatform.isLinux,
 }:
 let
-  addonName =
-    let
-      inherit (stdenv.hostPlatform) node isx86_64;
-      arch = if isx86_64 then "x64-baseline" else node.arch;
-    in
-    "pi_natives.${node.platform}-${arch}.node";
+  inherit (stdenv.hostPlatform) node;
+
+  addonName = "pi_natives.${node.platform}-${node.arch}.node";
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "omp";
-  version = "19.2.1";
+  version = "19.8.2";
 
   strictDeps = true;
   __structuredAttrs = true;
@@ -43,25 +40,33 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "can1357";
     repo = "oh-my-pi";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-eAS8dfeVmTOG/4vhVtK1ATblh2TfSdp8JTPWZ1Y0Siw=";
+    hash = "sha256-IDTzb1SkDGYMMG0zjl3m8D4KoFcXZy9GPRe4Qj6TTwc=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) src;
-    hash = "sha256-JgeCMcBV1TMYJ6uJh5iA9UR8/hduPGL+Y/gOCDGOPLs=";
+    hash = "sha256-jTw8u6aUvBWi3hr+IrWcGleST8DCcg4JYnq9vqn8S1A=";
   };
 
   postPatch = ''
     substituteInPlace packages/coding-agent/src/cli.ts \
       --replace-fail 'if (Bun.semver.order(Bun.version, MIN_BUN_VERSION) < 0)' 'if (false)'
-
+  ''
+  # Cargo 1.102 stabilizes profile.trim-paths.
+  + lib.optionalString (lib.versionOlder rustPlatform.rust.rustc.version "1.102") ''
+    substituteInPlace .cargo/config.toml \
+      --replace-fail 'embed-metadata = false' "" \
+      --replace-fail 'checksum-freshness = true' "" \
+      --replace-fail 'fingerprint = "content"' "" \
+      --replace-fail 'trim-paths = "all"' ""
   ''
   + lib.optionalString (lib.versionOlder rustPlatform.rust.rustc.version "1.101") ''
     substituteInPlace Cargo.toml \
       --replace-fail 'rust-version = "1.101"' 'rust-version = "1.99"'
 
     substituteInPlace crates/shell/src/bash/vm/proc.rs \
-      --replace-fail 'pub const fn has_work(&self)' 'pub fn has_work(&self)'
+      --replace-fail 'pub const fn has_work(&self)' 'pub fn has_work(&self)' \
+      --replace-fail 'pub const fn has_code(&self)' 'pub fn has_code(&self)'
 
     substituteInPlace crates/natives/src/desktop/macos/session.rs \
       --replace-fail \
@@ -84,12 +89,14 @@ stdenv.mkDerivation (finalAttrs: {
     buildPhase = ''
       runHook preBuild
 
+      # ensure node_modules is system agnostic
       bun install \
         --cpu="*" \
+        --libc="*" \
+        --os="*" \
         --frozen-lockfile \
         --ignore-scripts \
-        --no-progress \
-        --os="*"
+        --no-progress
 
       runHook postBuild
     '';
@@ -106,7 +113,7 @@ stdenv.mkDerivation (finalAttrs: {
     # Prevents breaking symlinks in node_modules
     dontFixup = true;
 
-    outputHash = "sha256-vaHHl+2xGbMCJcV5PGhYx0EbMBJ6BdCwYt3OWXEB9Ls=";
+    outputHash = "sha256-aPUsOs+XL4T9HQLUL+XSbh1oh0l7/8YyCCYvZZdS1CU=";
     outputHashMode = "recursive";
   };
 

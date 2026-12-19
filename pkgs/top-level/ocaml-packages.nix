@@ -253,7 +253,9 @@ let
           git-binary = pkgs.git;
         };
 
-        cascade = callPackage ../development/ocaml-modules/cascade { };
+        cascade = callPackage ../development/ocaml-modules/cascade {
+          inherit (pkgs) git;
+        };
 
         cbor = callPackage ../development/ocaml-modules/cbor { };
 
@@ -583,9 +585,7 @@ let
 
         either = callPackage ../development/ocaml-modules/either { };
 
-        elina = callPackage ../development/ocaml-modules/elina {
-          stdenv = pkgs.gcc13Stdenv;
-        };
+        elina = callPackage ../development/ocaml-modules/elina { };
 
         eliom = callPackage ../development/ocaml-modules/eliom { };
 
@@ -757,13 +757,21 @@ let
 
         gendarme = callPackage ../development/ocaml-modules/gendarme { };
 
+        gendarme-cbor = callPackage ../development/ocaml-modules/gendarme/encoders { type = "cbor"; };
+
         gendarme-csv = callPackage ../development/ocaml-modules/gendarme/encoders { type = "csv"; };
 
         gendarme-ezjsonm = callPackage ../development/ocaml-modules/gendarme/encoders { type = "ezjsonm"; };
 
         gendarme-json = callPackage ../development/ocaml-modules/gendarme/encoders { type = "json"; };
 
+        gendarme-msgpack = callPackage ../development/ocaml-modules/gendarme/encoders { type = "msgpack"; };
+
+        gendarme-otoml = callPackage ../development/ocaml-modules/gendarme/encoders { type = "otoml"; };
+
         gendarme-toml = callPackage ../development/ocaml-modules/gendarme/encoders { type = "toml"; };
+
+        gendarme-to-ml = callPackage ../development/ocaml-modules/gendarme/encoders { type = "to-ml"; };
 
         gendarme-yaml = callPackage ../development/ocaml-modules/gendarme/encoders { type = "yaml"; };
 
@@ -1308,8 +1316,6 @@ let
 
         mew_vi = callPackage ../development/ocaml-modules/mew_vi { };
 
-        mezzo = callPackage ../development/compilers/mezzo { };
-
         middleware = callPackage ../development/ocaml-modules/middleware { };
 
         mimic = callPackage ../development/ocaml-modules/mimic { };
@@ -1564,6 +1570,7 @@ let
         ocamlformat_0_27_0 = ocamlformat.override { version = "0.27.0"; };
         ocamlformat_0_28_1 = ocamlformat.override { version = "0.28.1"; };
         ocamlformat_0_29_0 = ocamlformat.override { version = "0.29.0"; };
+        ocamlformat_0_30_0 = ocamlformat.override { version = "0.30.0"; };
 
         ocamlformat = callPackage ../development/ocaml-modules/ocamlformat/ocamlformat.nix { };
 
@@ -1668,6 +1675,10 @@ let
         ojs = callPackage ../development/ocaml-modules/gen_js_api/ojs.nix { };
 
         omd = callPackage ../development/ocaml-modules/omd { };
+
+        omd_2 = callPackage ../development/ocaml-modules/omd {
+          version = "2.0.0.alpha4";
+        };
 
         opam-0install-cudf = callPackage ../development/ocaml-modules/opam-0install-cudf { };
 
@@ -2425,6 +2436,7 @@ let
           version = "0.5.12";
           __intentionallyOverridingVersion = true;
         });
+        mezzo = throw "mezzo has been removed because it is incompatible with OCaml >= 4.06 since 2018"; # Added 2026-12-01
         mirage-bootvar-unix = throw "ocamlPackages.mirage-bootvar-unix has been removed, superseded by ocamlPackages.mirage-bootvar"; # Added 2026-08-18
         mirage-bootvar-xen = throw "ocamlPackages.mirage-bootvar-xen has been removed, superseded by ocamlPackages.mirage-bootvar"; # Added 2026-08-18
         notty = throw "2026-05-05: notty is no longer maintained, use notty-community instead";

@@ -32,7 +32,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "gpu-screen-recorder";
-  version = "6.1.7";
+  version = "6.2.3";
 
   __structuredAttrs = true;
   strictDeps = true;
@@ -40,7 +40,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchgit {
     url = "https://repo.dec05eba.com/gpu-screen-recorder";
     tag = finalAttrs.version;
-    hash = "sha256-mSOMCzEiD0Ha18gxEZHdQgBb63ptT1pdflSXroGOdhM=";
+    hash = "sha256-zp/WGP9PbngPg+qRMnfBMbbCoiRvM/SIM6NPUgC/5Kk=";
   };
 
   postPatch = ''
@@ -74,7 +74,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # Turns off the driver check, the patched ffmpeg negotiates the NVENC API at runtime
-  env.NIX_CFLAGS_COMPILE = "-DGSR_FFMPEG_STATIC";
+  env.NIX_CFLAGS_COMPILE = "-DGSR_FFMPEG_BUNDLED";
 
   mesonBuildType = "release";
   mesonFlags = [

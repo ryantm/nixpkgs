@@ -18,7 +18,7 @@ stdenv.mkDerivation (finalAttrs: {
   __structuredAttrs = true;
 
   pname = "sonarqube-cli";
-  version = "1.12.0.17622";
+  version = "1.14.0.18819";
 
   src =
     let
@@ -27,15 +27,15 @@ stdenv.mkDerivation (finalAttrs: {
     {
       x86_64-linux = fetchurl {
         url = "${baseUrl}/linux/sonarqube-cli-${finalAttrs.version}-linux-x86-64.bin";
-        hash = "sha256-xpLmTa2J6p4jiOwzja1H+ocDlU4cDKivERvEPjSvqpk=";
+        hash = "sha256-xTtttyryOGVUpnD09tz4S0Sn55fBa60WhL8lRF5kWM0=";
       };
       aarch64-linux = fetchurl {
         url = "${baseUrl}/linux/sonarqube-cli-${finalAttrs.version}-linux-arm64.bin";
-        hash = "sha256-JYyxBuUHIfbli6DgvM0ciM3Bv+azlIcdxmQNxDyhL+o=";
+        hash = "sha256-ORtTS3j9k1t5MHmt74dM5DC0TPf5R06txwyWcZYzGtA=";
       };
       aarch64-darwin = fetchurl {
         url = "${baseUrl}/macos/sonarqube-cli-${finalAttrs.version}-macos-arm64.bin";
-        hash = "sha256-tkznF1+2zWOyd+aYEFIoX8S7BDfZgUTKdUwFTWaXKDg=";
+        hash = "sha256-8AQlEkYG9rToJE1TbgcPC7zsHsNMTIZgx9KdHzwuYns=";
       };
     }
     .${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");

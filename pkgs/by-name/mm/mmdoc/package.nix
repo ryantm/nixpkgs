@@ -4,25 +4,23 @@
   fetchFromGitHub,
   meson,
   ninja,
-  xxd,
   versionCheckHook,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "mmdoc";
-  version = "0.30.6";
+  version = "0.30.7";
 
   src = fetchFromGitHub {
     owner = "ryantm";
     repo = "mmdoc";
     tag = finalAttrs.version;
-    hash = "sha256-ga2uTpxQ0b4eJJiNYCFFEs/wtpcLw5dUq5AYfRopbtE=";
+    hash = "sha256-gKqVduAEjC/OOl8btGhrpvo7fK/zJyv6F5BdZyc+E/4=";
   };
 
   nativeBuildInputs = [
     meson
     ninja
-    xxd
   ];
 
   doCheck = true;

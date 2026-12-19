@@ -25,13 +25,13 @@ lib.checkListOfEnum "${pname}: colorVariants" colorVariantList colorVariants
     strictDeps = true;
 
     inherit pname;
-    version = "0-unstable-2026-11-01";
+    version = "0-unstable-2026-12-15";
 
     src = fetchFromGitLab {
       owner = "FreshDoctor";
       repo = "FairyWren-Icons";
-      rev = "bfd1885e12d39dc21ded0b154d04642e2ebb401c";
-      hash = "sha256-OFMnjVi+I/l5PmTRj810HybAMX1N3uQYqNKx18bXj74=";
+      rev = "1c235353206bd6c1a55917e782a74bfeb66ed322";
+      hash = "sha256-9to4T7WlgP/1rcM5Bt7Pg2LCLRe0+WbgYOO1sFRjhVs=";
     };
 
     propagatedBuildInputs = [

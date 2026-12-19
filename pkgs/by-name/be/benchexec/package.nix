@@ -10,14 +10,14 @@
 
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "benchexec";
-  version = "3.36";
+  version = "3.38";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "sosy-lab";
     repo = "benchexec";
     tag = finalAttrs.version;
-    hash = "sha256-kERXR33GZbPBVQONAy6800mrddtsl3epq7/Enay1RAE=";
+    hash = "sha256-3TB8na29HSIPEkXKlBPWxr4lbnty8yM2mxdRB9TEOwI=";
   };
 
   build-system = with python3.pkgs; [ setuptools ];

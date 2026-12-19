@@ -7,12 +7,12 @@
 let
   pname = "lmstudio-bionic";
 
-  version_aarch64-darwin = "1.2.2-3";
-  hash_aarch64-darwin = "sha256-8TiUOb2AY9LLCeAywL4zq8jPW7zbN2TrLmMWsgSLswI=";
-  version_x86_64-linux = "1.2.2-3";
-  hash_x86_64-linux = "sha256-KjGPifqlxw/T+RzyDbMpDOQhG8gaYEQKcKXZln+aW70=";
-  version_aarch64-linux = "1.2.2-3";
-  hash_aarch64-linux = "sha256-NpkL2OXww3g4LNgRbYabDOcQY92YHvFHbn7XT+swsHA=";
+  version_aarch64-darwin = "1.2.6-2";
+  hash_aarch64-darwin = "sha256-YwOLh7S68fHcMCBiP5f3ByVJBbpkJnwfHsiqFHc3PU8=";
+  version_x86_64-linux = "1.2.6-2";
+  hash_x86_64-linux = "sha256-D5iUVftwZMm8zLXuOYo6/0pffkJHPksRMdTILcFMwfQ=";
+  version_aarch64-linux = "1.2.6-2";
+  hash_aarch64-linux = "sha256-JNk2HDAh2+Ot1AA74hyJ2veTjh0y9OQildZH/2A1m7o=";
 
   meta = {
     description = "Bionic is an easy to use desktop app for experimenting with local and open-source Large Language Models (LLMs)";
