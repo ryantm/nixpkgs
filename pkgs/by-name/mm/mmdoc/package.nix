@@ -9,13 +9,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "mmdoc";
-  version = "1.1.0";
+  version = "1.2.0";
 
   src = fetchFromGitHub {
     owner = "ryantm";
     repo = "mmdoc";
     tag = finalAttrs.version;
-    hash = "sha256-a3FfkyEZQEqvmykeLQMZ0+rG1FHc4FdvXB4rXL3Rxmo=";
+    hash = "sha256-nb1OOmqfUfjF5wsL9tovVYsE3xDaBIaGMoi6/vu5GNk=";
   };
 
   nativeBuildInputs = [
