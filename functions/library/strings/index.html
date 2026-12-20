@@ -1,0 +1,2752 @@
+<!doctype html>
+<html lang='en'>
+  <head>
+    <base href='../../../'>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover'>
+    <script>
+      (() => {
+        let theme = null
+        try { theme = localStorage.getItem('theme') } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark')
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.classList.add(theme + '-theme')
+        const ua = navigator.userAgent || ''
+        const isWebView = /;\s*wv\)|Twitter|FBAN|FBAV|Instagram|LinkedInApp|BytedanceWebview|musical_ly|Line\/|MicroMessenger/i.test(ua) || (/(iPhone|iPad|iPod)/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua))
+        const fromX = /^https?:\/\/([a-z0-9-]+\.)?(t\.co|x\.com|twitter\.com)(\/|$)/i.test(document.referrer || '')
+        let topNav = isWebView || fromX
+        try {
+          if (topNav) sessionStorage.setItem('mmdoc-top-nav', '1')
+          else if (sessionStorage.getItem('mmdoc-top-nav') === '1') topNav = true
+        } catch (error) {}
+        if (topNav) document.documentElement.classList.add('mobile-top-nav')
+      })()
+    </script>
+    <meta name='description' content='lib.strings: string manipulation functions'>
+    <link rel='icon' href='favicon.svg'>
+    <link rel='stylesheet' href='mmdoc.8d6f35f9a25f5b25.css'>
+    <title>lib.strings: string manipulation functions | nixpkgs</title>
+  </head>
+  <body>
+  <a class='skip-link' href='functions/library/strings/#main-content'>Skip to main content</a>
+  <input type='checkbox' id='sidebar-checkbox' aria-hidden='true' tabindex='-1' style='display: none;'>
+  <div class='body'>
+    <header class='nav-top-container'>
+    <nav class='nav-top' aria-label='Documentation controls'>
+      <button type='button' class='sidebar-toggle' title='Toggle table of contents' aria-label='Toggle table of contents' aria-controls='sidebar' aria-expanded='true'></button>    <button type='button' class='search-toggle' title='Open search (/)' aria-label='Open search' aria-controls='search-panel' aria-expanded='false'></button>    <button type='button' class='theme-toggle' title='Switch to dark theme' aria-label='Switch to dark theme' aria-pressed='false'></button>    <a id='chapter-previous-button' class='chapter-previous' href='functions/library/attrsets/#sec-functions-library-attrsets' title='lib.attrsets: attribute set functions' aria-label='Previous: lib.attrsets: attribute set functions'>&lt;</a>
+    <a id='chapter-next-button' class='chapter-next' href='functions/library/versions/#sec-functions-library-versions' title='lib.versions: version string functions' aria-label='Next: lib.versions: version string functions'>&gt;</a>
+    </nav>
+    </header>
+    <nav id='sidebar' class='sidebar' aria-label='Table of contents'>
+<p class='sidebar-heading sidebar-h1'>Nixpkgs Manual</p>
+<p>Version 27.05pre</p>
+<ul>
+<li><a href="./#preface">Overview</a></li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Getting started</p>
+<ul>
+<li><a href="getting-started/first-package.chapter/#chap-first-package">Package your first application</a></li>
+<li><a href="getting-started/dev-environments/#dev-environments">Dev environments</a></li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Using Nixpkgs</p>
+<ul>
+<li><a href="channels.chapter/#how-channels-work">How channels work</a></li>
+<li><a href="using/platform-support.chapter/#chap-platform-support">Platform Support</a></li>
+<li><a href="using/configuration.chapter/#chap-packageconfig">Global configuration</a></li>
+<li><a href="using/overlays.chapter/#chap-overlays">Overlays</a></li>
+<li><a href="using/overrides.chapter/#chap-overrides">Overriding</a></li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Standard environment</p>
+<ul>
+<li><a href="stdenv/stdenv.chapter/#chap-stdenv">The Standard Environment</a></li>
+<li><a href="stdenv/meta.chapter/#chap-meta">Meta-attributes</a></li>
+<li><a href="stdenv/passthru.chapter/#chap-passthru">Passthru-attributes</a></li>
+<li><a href="stdenv/multiple-output.chapter/#chap-multiple-output">Multiple-output packages</a></li>
+<li><a href="stdenv/cross-compilation.chapter/#chap-cross">Cross-compilation</a></li>
+<li><a href="stdenv/platform-notes.chapter/#chap-platform-notes">Platform Notes</a></li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Languages and frameworks</p>
+<ul>
+<li><a href="languages-frameworks/index/#chap-language-support">Languages and frameworks</a>
+<ul>
+<li><a href="languages-frameworks/agda.section/#agda">Agda</a></li>
+<li><a href="languages-frameworks/android.section/#android">Android</a></li>
+<li><a href="languages-frameworks/beam.section/#sec-beam">BEAM Languages (Erlang, Elixir &amp; LFE)</a></li>
+<li><a href="languages-frameworks/chicken.section/#sec-chicken">CHICKEN</a></li>
+<li><a href="languages-frameworks/cosmic.section/#sec-language-cosmic">COSMIC</a></li>
+<li><a href="languages-frameworks/crystal.section/#crystal">Crystal</a></li>
+<li><a href="languages-frameworks/cuda.section/#cuda">CUDA</a></li>
+<li><a href="languages-frameworks/cuelang.section/#cuelang">Cue (Cuelang)</a></li>
+<li><a href="languages-frameworks/dart.section/#sec-language-dart">Dart</a></li>
+<li><a href="languages-frameworks/dhall.section/#sec-language-dhall">Dhall</a></li>
+<li><a href="languages-frameworks/dlang.section/#dlang">D (Dlang)</a></li>
+<li><a href="languages-frameworks/dotnet.section/#dotnet">Dotnet</a></li>
+<li><a href="languages-frameworks/emscripten.section/#emscripten">Emscripten</a></li>
+<li><a href="languages-frameworks/factor.section/#sec-language-factor">Factor</a></li>
+<li><a href="languages-frameworks/gnome.section/#sec-language-gnome">GNOME</a></li>
+<li><a href="languages-frameworks/go.section/#sec-language-go">Go<span class='visually-hidden'> documentation</span></a></li>
+<li><a href="languages-frameworks/gradle.section/#gradle">Gradle</a></li>
+<li><a href="languages-frameworks/hare.section/#sec-language-hare">Hare</a></li>
+<li><a href="languages-frameworks/haskell.section/#haskell">Haskell</a></li>
+<li><a href="languages-frameworks/hy.section/#sec-language-hy">Hy</a></li>
+<li><a href="languages-frameworks/idris.section/#idris">Idris</a></li>
+<li><a href="languages-frameworks/idris2.section/#sec-idris2">Idris2</a></li>
+<li><a href="languages-frameworks/ios.section/#ios">iOS</a></li>
+<li><a href="languages-frameworks/java.section/#sec-language-java">Java</a></li>
+<li><a href="languages-frameworks/javascript.section/#language-javascript">JavaScript</a></li>
+<li><a href="languages-frameworks/julia.section/#language-julia">Julia</a></li>
+<li><a href="languages-frameworks/lean4.section/#sec-language-lean4">Lean 4</a></li>
+<li><a href="languages-frameworks/lisp.section/#lisp">lisp-modules</a></li>
+<li><a href="languages-frameworks/lua.section/#lua">Lua</a></li>
+<li><a href="languages-frameworks/maven.section/#maven">Maven</a></li>
+<li><a href="languages-frameworks/nim.section/#sec-language-nim">Nim</a></li>
+<li><a href="languages-frameworks/ocaml.section/#sec-language-ocaml">OCaml</a></li>
+<li><a href="languages-frameworks/octave.section/#sec-octave">Octave</a></li>
+<li><a href="languages-frameworks/perl.section/#sec-language-perl">Perl</a></li>
+<li><a href="languages-frameworks/php.section/#sec-php">PHP</a></li>
+<li><a href="languages-frameworks/pkg-config.section/#sec-pkg-config">pkg-config</a></li>
+<li><a href="languages-frameworks/python.section/#python">Python</a></li>
+<li><a href="languages-frameworks/qt.section/#sec-language-qt">Qt</a></li>
+<li><a href="languages-frameworks/r.section/#r">R</a></li>
+<li><a href="languages-frameworks/rocq.section/#sec-language-rocq">Rocq and rocq packages</a></li>
+<li><a href="languages-frameworks/ruby.section/#sec-language-ruby">Ruby</a></li>
+<li><a href="languages-frameworks/rust.section/#rust">Rust</a></li>
+<li><a href="languages-frameworks/scheme.section/#sec-scheme">Scheme</a></li>
+<li><a href="languages-frameworks/swift.section/#swift">Swift</a></li>
+<li><a href="languages-frameworks/tcl.section/#sec-language-tcl">Tcl</a></li>
+<li><a href="languages-frameworks/texlive.section/#sec-language-texlive">TeX Live</a></li>
+<li><a href="languages-frameworks/typst.section/#typst">Typst</a></li>
+<li><a href="languages-frameworks/vim.section/#vim">Vim</a></li>
+<li><a href="languages-frameworks/neovim.section/#neovim">Neovim</a></li>
+</ul>
+</li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Toolchains</p>
+<ul>
+<li><a href="toolchains/llvm.chapter/#chap-toolchains">The LLVM Toolchain</a></li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Build helpers</p>
+<ul>
+<li><a href="build-helpers/#part-builders">Build helpers</a></li>
+<li><a href="build-helpers/fixed-point-arguments.chapter/#chap-build-helpers-finalAttrs">Fixed-point arguments of build helpers</a></li>
+<li><a href="build-helpers/fetchers.chapter/#chap-pkgs-fetchers">Fetchers</a></li>
+<li><a href="build-helpers/trivial-build-helpers.chapter/#chap-trivial-builders">Trivial build helpers</a></li>
+<li><a href="build-helpers/testers.chapter/#chap-testers">Testers</a></li>
+<li><a href="build-helpers/dev-shell-tools.chapter/#chap-devShellTools">Development Shell helpers</a></li>
+<li>Special build helpers
+<ul>
+<li><a href="build-helpers/special/buildenv.section/#sec-buildEnv">buildEnv</a></li>
+<li><a href="build-helpers/special/fakenss.section/#sec-fakeNss">fakeNss</a></li>
+<li><a href="build-helpers/special/fhs-environments.section/#sec-fhs-environments">buildFHSEnv</a></li>
+<li><a href="build-helpers/special/makesetuphook.section/#sec-pkgs.makeSetupHook">pkgs.makeSetupHook</a></li>
+<li><a href="build-helpers/special/mkshell.section/#sec-pkgs-mkShell">pkgs.mkShell</a></li>
+<li><a href="build-helpers/special/vm-tools.section/#sec-vm-tools">vmTools</a></li>
+<li><a href="build-helpers/special/checkpoint-build.section/#sec-checkpoint-build">pkgs.checkpointBuildTools</a></li>
+<li><a href="build-helpers/special/mkprotonbinderivation.section/#sec-pkgs-mkProtonBinDerivation">pkgs.mkProtonBinDerivation</a></li>
+</ul>
+</li>
+<li>Images
+<ul>
+<li><a href="build-helpers/images/appimagetools.section/#sec-pkgs-appimageTools">pkgs.appimageTools</a></li>
+<li><a href="build-helpers/images/dockertools.section/#sec-pkgs-dockerTools">pkgs.dockerTools</a></li>
+<li><a href="build-helpers/images/ocitools.section/#sec-pkgs-ociTools">pkgs.ociTools</a></li>
+<li><a href="build-helpers/images/portableservice.section/#sec-pkgs-portableService">pkgs.portableService</a></li>
+<li><a href="build-helpers/images/makediskimage.section/#sec-make-disk-image">&lt;nixpkgs/nixos/lib/make-disk-image.nix&gt;</a></li>
+<li><a href="build-helpers/images/binarycache.section/#sec-pkgs-binary-cache">pkgs.mkBinaryCache</a></li>
+</ul>
+</li>
+<li><a href="hooks/index/#chap-hooks">Hooks</a>
+<ul>
+<li><a href="hooks/autoconf.section/#setup-hook-autoconf">Autoconf</a></li>
+<li><a href="hooks/automake.section/#setup-hook-automake">Automake</a></li>
+<li><a href="hooks/autopatchcil.section/#setup-hook-autopatchcilhook">autoPatchcilHook</a></li>
+<li><a href="hooks/autopatchelf.section/#setup-hook-autopatchelfhook">autoPatchelfHook</a></li>
+<li><a href="hooks/aws-c-common.section/#aws-c-common">aws-c-common</a></li>
+<li><a href="hooks/bmake.section/#bmake-hook">bmake</a></li>
+<li><a href="hooks/breakpoint.section/#breakpointhook">breakpointHook</a></li>
+<li><a href="hooks/cernlib.section/#cernlib-hook">CERNLIB</a></li>
+<li><a href="hooks/check-phase-thread-limit-hook.section/#setup-hook-check-phase-thread-limit">checkPhaseThreadLimitHook</a></li>
+<li><a href="hooks/cmake.section/#cmake">cmake</a></li>
+<li><a href="hooks/desktop-file-utils.section/#desktop-file-utils">desktop-file-utils</a></li>
+<li><a href="hooks/desktop-to-darwin-bundle/#desktop-to-darwin-bundle">desktoToDarwinBundle</a></li>
+<li><a href="hooks/gdk-pixbuf.section/#setup-hook-gdk-pixbuf">gdk-pixbuf</a></li>
+<li><a href="hooks/gnome.section/#gnome-platform">GNOME platform</a></li>
+<li><a href="hooks/guileImportsCheckHook.section/#guileImportsCheckHook">guileImportsCheckHook</a></li>
+<li><a href="hooks/haredo.section/#haredo-hook">haredo</a></li>
+<li><a href="hooks/installAgentSkills.section/#installAgentSkills">installAgentSkills</a></li>
+<li><a href="hooks/installShellFiles.section/#installshellfiles">installShellFiles</a></li>
+<li><a href="hooks/installFonts.section/#installfonts">installFonts</a></li>
+<li><a href="hooks/juce.section/#juce-projucer-hook">juce.projucerHook</a></li>
+<li><a href="hooks/julec.section/#julec-hook">julec.hook</a></li>
+<li><a href="hooks/just.section/#just-hook">just</a></li>
+<li><a href="hooks/libglycin.section/#libglycin-hooks">libglycin</a></li>
+<li><a href="hooks/libiconv.section/#libiconv-libintl">libiconv, libintl</a></li>
+<li><a href="hooks/libxml2.section/#setup-hook-libxml2">libxml2</a></li>
+<li><a href="hooks/memcached-test-hook.section/#sec-memcachedTestHook">memcachedTestHook</a></li>
+<li><a href="hooks/meson.section/#meson">Meson</a></li>
+<li><a href="hooks/mpi-check-hook.section/#setup-hook-mpi-check">mpiCheckPhaseHook</a></li>
+<li><a href="hooks/ninja.section/#ninja">ninja</a></li>
+<li><a href="hooks/nodejs-install-executables.section/#nodejs-install-executables">nodejsInstallExecutables</a></li>
+<li><a href="hooks/nodejs-install-manuals.section/#nodejs-install-manuals">nodejsInstallManuals</a></li>
+<li><a href="hooks/npm-build-hook.section/#npm-build-hook">npmHooks.npmBuildHook</a></li>
+<li><a href="hooks/npm-config-hook.section/#npm-config-hook">npmHooks.npmConfigHook</a></li>
+<li><a href="hooks/npm-install-hook.section/#npm-install-hook">npmHooks.npmInstallHook</a></li>
+<li><a href="hooks/patch-rc-path-hooks.section/#sec-patchRcPathHooks">patchRcPath hooks</a></li>
+<li><a href="hooks/perl.section/#setup-hook-perl">Perl</a></li>
+<li><a href="hooks/pkg-config.section/#setup-hook-pkg-config">pkg-config</a></li>
+<li><a href="hooks/pkgConfigCheckHook.section/#pkgConfigCheckHook">pkgConfigCheckHook</a></li>
+<li><a href="hooks/postgresql-test-hook.section/#sec-postgresqlTestHook">postgresqlTestHook</a></li>
+<li><a href="hooks/premake.section/#premake-hook">Premake</a></li>
+<li><a href="hooks/python.section/#setup-hook-python">Python</a></li>
+<li><a href="hooks/redis-test-hook.section/#sec-redisTestHook">redisTestHook</a></li>
+<li><a href="hooks/scons.section/#scons">scons</a></li>
+<li><a href="hooks/tauri.section/#tauri-hook">cargo-tauri.hook</a></li>
+<li><a href="hooks/tetex-tex-live.section/#tetex-tex-live">teTeX / TeX Live</a></li>
+<li><a href="hooks/udevCheckHook.section/#udevcheckhook">udevCheckHook</a></li>
+<li><a href="hooks/unzip.section/#unzip">unzip</a></li>
+<li><a href="hooks/validatePkgConfig.section/#validatepkgconfig">validatePkgConfig</a></li>
+<li><a href="hooks/versionCheckHook.section/#versioncheckhook">versionCheckHook</a></li>
+<li><a href="hooks/waf.section/#waf-hook">wafHook</a></li>
+<li><a href="hooks/writable-tmpdir-as-home-hook.section/#writableTmpDirAsHomeHook">writableTmpDirAsHomeHook</a></li>
+<li><a href="hooks/zig.section/#zig">Zig</a></li>
+<li><a href="hooks/xcbuild.section/#xcbuildhook">xcbuildHook</a></li>
+<li><a href="hooks/xfce4-dev-tools.section/#xfce4-dev-tools">xfce4-dev-tools</a></li>
+<li><a href="hooks/xtool-build-hook.section/#xtool-build-hook">xtoolBuildHook</a></li>
+</ul>
+</li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Packages</p>
+<ul>
+<li><a href="packages/index/#chap-packages">Packages</a>
+<ul>
+<li><a href="packages/citrix.section/#sec-citrix">Citrix Workspace</a></li>
+<li><a href="packages/darwin-builder.section/#sec-darwin-builder">darwin.linux-builder</a></li>
+<li><a href="packages/dlib.section/#dlib">DLib</a></li>
+<li><a href="packages/eclipse.section/#sec-eclipse">Eclipse</a></li>
+<li><a href="packages/elm.section/#sec-elm">Elm</a></li>
+<li><a href="packages/emacs.section/#sec-emacs">Emacs</a></li>
+<li><a href="packages/firefox.section/#sec-firefox">Firefox</a></li>
+<li><a href="packages/friction-graphics.section/#friction-graphics">Friction</a></li>
+<li><a href="packages/fish.section/#sec-fish">Fish</a></li>
+<li><a href="packages/fuse.section/#sec-fuse">FUSE</a></li>
+<li><a href="packages/geant4.section/#geant4">Geant4</a></li>
+<li><a href="packages/ibus.section/#sec-ibus-typing-booster">ibus-engines.typing-booster</a></li>
+<li><a href="packages/inkscape.section/#sec-inkscape">Inkscape</a></li>
+<li><a href="packages/kakoune.section/#sec-kakoune">Kakoune</a></li>
+<li><a href="packages/krita.section/#sec-krita">Krita</a></li>
+<li><a href="packages/linux.section/#sec-linux-kernel">Linux kernel</a></li>
+<li><a href="packages/lhapdf.section/#lhapdf">LHAPDF</a></li>
+<li><a href="packages/locales.section/#locales">Locales</a></li>
+<li><a href="packages/etc-files.section/#etc">/etc files</a></li>
+<li><a href="packages/nginx.section/#sec-nginx">Nginx</a></li>
+<li><a href="packages/nrfutil.section/#sec-nrfutil">nrfutil</a></li>
+<li><a href="packages/opengl.section/#sec-opengl">OpenGL</a></li>
+<li><a href="packages/packer.section/#sec-packer">Packer</a></li>
+<li><a href="packages/shell-helpers.section/#sec-shell-helpers">Interactive shell helpers</a></li>
+<li><a href="packages/python-tree-sitter.section/#python-tree-sitter">Python Tree Sitter</a></li>
+<li><a href="packages/treefmt.section/#treefmt">treefmt</a>
+<ul>
+<li><a href="packages/treefmt-functions.section/#sec-functions-library-treefmt">Functions Reference</a></li>
+</ul>
+</li>
+<li><a href="packages/steam.section/#sec-steam">Steam</a></li>
+<li><a href="packages/cataclysm-dda.section/#cataclysm-dark-days-ahead">Cataclysm: Dark Days Ahead</a></li>
+<li><a href="packages/urxvt.section/#sec-urxvt">Urxvt</a></li>
+<li><a href="packages/vcpkg.section/#sec-vcpkg">VCPKG</a></li>
+<li><a href="packages/weechat.section/#sec-weechat">WeeChat</a></li>
+<li><a href="packages/uv.section/#sec-uv">uv</a></li>
+<li><a href="packages/build-support/#sec-build-support">Build Support</a></li>
+</ul>
+</li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Modules</p>
+<ul>
+<li><a href="modules/index/#modules">Modules</a>
+<ul>
+<li><a href="modules/generic.chapter/#modules-generic">Generic</a>
+<ul>
+<li><a href="modules/generic.chapter/#modules-generic-meta-maintainers">meta-maintainers.nix</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Reference</p>
+<ul>
+<li><a href="functions/#chap-functions">Functions reference</a>
+<ul>
+<li><a href="functions/library/#sec-functions-library">Nixpkgs Library Functions</a>
+<ul>
+<li><a href="functions/library/asserts/#sec-functions-library-asserts">lib.asserts: assertion functions</a></li>
+<li><a href="functions/library/attrsets/#sec-functions-library-attrsets">lib.attrsets: attribute set functions</a></li>
+<li><a href="functions/library/strings/#sec-functions-library-strings">lib.strings: string manipulation functions</a></li>
+<li><a href="functions/library/versions/#sec-functions-library-versions">lib.versions: version string functions</a></li>
+<li><a href="functions/library/trivial/#sec-functions-library-trivial">lib.trivial: miscellaneous functions</a></li>
+<li><a href="functions/library/fixedPoints/#sec-functions-library-fixedPoints">lib.fixedPoints: explicit recursion functions</a></li>
+<li><a href="functions/library/lists/#sec-functions-library-lists">lib.lists: list manipulation functions</a></li>
+<li><a href="functions/library/debug/#sec-functions-library-debug">lib.debug: debugging functions</a></li>
+<li><a href="functions/library/options/#sec-functions-library-options">lib.options: NixOS / nixpkgs option handling</a></li>
+<li><a href="functions/library/path/#sec-functions-library-path">lib.path: path functions</a></li>
+<li><a href="functions/library/fetchers/#sec-functions-library-fetchers">lib.fetchers: functions which can be reused across fetchers</a></li>
+<li><a href="functions/library/filesystem/#sec-functions-library-filesystem">lib.filesystem: filesystem functions</a></li>
+<li><a href="functions/library/fileset/#sec-functions-library-fileset">lib.fileset</a></li>
+<li><a href="functions/library/sources/#sec-functions-library-sources">lib.sources: source filtering functions</a></li>
+<li><a href="functions/library/cli/#sec-functions-library-cli">lib.cli: command-line serialization functions</a></li>
+<li><a href="functions/library/generators/#sec-functions-library-generators">lib.generators: functions that create file formats from nix data structures</a></li>
+<li><a href="functions/library/gvariant/#sec-functions-library-gvariant">lib.gvariant: GVariant formatted string serialization functions</a></li>
+<li><a href="functions/library/customisation/#sec-functions-library-customisation">lib.customisation: Functions to customise (derivation-related) functions, derivations, or attribute sets</a></li>
+<li><a href="functions/library/meta/#sec-functions-library-meta">lib.meta: functions for derivation metadata</a></li>
+<li><a href="functions/library/derivations/#sec-functions-library-derivations">lib.derivations: miscellaneous derivation-specific functions</a></li>
+<li><a href="functions/library/types/#sec-functions-library-types">lib.types</a></li>
+</ul>
+</li>
+<li><a href="functions/generators.section/#sec-generators">Generators</a></li>
+<li><a href="functions/debug.section/#sec-debug">Debugging Nix Expressions</a></li>
+<li><a href="functions/prefer-remote-fetch.section/#sec-prefer-remote-fetch">prefer-remote-fetch overlay</a></li>
+<li><a href="functions/nix-gitignore.section/#sec-pkgs-nix-gitignore">pkgs.nix-gitignore</a></li>
+</ul>
+</li>
+<li><a href="module-system/module-system.chapter/#module-system">Module System</a></li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Interoperability Standards</p>
+<ul>
+<li><a href="interoperability/cyclonedx/#chap-interop-cyclonedx">CycloneDX</a>
+<ul>
+<li><a href="interoperability/cyclonedx/#sec-interop.cylonedx-nix"><code>nix</code> namespace</a></li>
+<li><a href="interoperability/cyclonedx/#sec-interop.cylonedx-narinfo"><code>nix:narinfo</code></a></li>
+<li><a href="interoperability/cyclonedx/#sec-interop.cylonedx-fod"><code>nix:fod</code></a></li>
+</ul>
+</li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Contributing</p>
+<ul>
+<li><a href="contributing/#part-contributing">Contributing</a>
+<ul>
+<li><a href="contributing/#sec-opening-issues">Contributing</a></li>
+</ul>
+</li>
+</ul>
+<p class='sidebar-heading sidebar-h2'>Release Notes</p>
+<ul>
+<li><a href="release-notes/release-notes/#chap-release-notes">Release Notes</a>
+<ul>
+<li><a href="release-notes/rl-2705.section/#sec-nixpkgs-release-27.05">Nixpkgs 27.05 (&quot;Axolotl&quot;, 2027.05/??)</a></li>
+<li><a href="release-notes/rl-2611.section/#sec-nixpkgs-release-26.11">Nixpkgs 26.11 (&quot;Zokor&quot;, 2026.12/03)</a></li>
+<li><a href="release-notes/rl-2605.section/#sec-nixpkgs-release-26.05">Nixpkgs 26.05 (&quot;Yarara&quot;, 2026.05/30)</a></li>
+<li><a href="release-notes/rl-2511.section/#sec-nixpkgs-release-25.11">Nixpkgs 25.11 (&quot;Xantusia&quot;, 2025.11/30)</a></li>
+<li><a href="release-notes/rl-2505.section/#sec-nixpkgs-release-25.05">Nixpkgs 25.05 (2025.05/23)</a></li>
+</ul>
+</li>
+</ul>
+    </nav>
+    <section id='main'>
+      <div id='search-panel' class='nav-search' role='search' hidden>
+        <label class='visually-hidden' for='search'>Search documentation</label>
+        <input type='search' id='search' placeholder='Search documentation (/)' autocomplete='off' aria-controls='search-results'>
+        <p id='search-status' class='visually-hidden' role='status' aria-live='polite'></p>
+        <div id='search-results'></div>
+      </div>
+      <div class='main-scroll'>
+        <main id='main-content' tabindex='-1'>
+<h1 id='sec-functions-library-strings'><a href='functions/library/strings/#sec-functions-library-strings'>
+<code>lib.strings</code>: string manipulation functions
+</a></h1>
+<h2 id='function-library-lib.strings.addContextFrom'><a href='functions/library/strings/#function-library-lib.strings.addContextFrom'>
+<code>lib.strings.addContextFrom</code>
+</a></h2>
+<p>Appends string context from string like object <code>src</code> to <code>target</code>.</p>
+<div class='admonition warning'><p class='title'>Warning</p>
+<p>
+This is an implementation
+detail of Nix and should be used carefully.
+</p>
+</div>
+<p>Strings in Nix carry an invisible <code>context</code> which is a list of strings
+representing store paths. If the string is later used in a derivation
+attribute, the derivation will properly populate the inputDrvs and
+inputSrcs.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>src</code></p>
+</dt>
+<dd>
+<p>The string to take the context from. If the argument is not a string,
+it will be implicitly converted to a string.</p>
+</dd>
+<dt>
+<p><code>target</code></p>
+</dt>
+<dd>
+<p>The string to append the context to. If the argument is not a string,
+it will be implicitly converted to a string.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>addContextFrom :: String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.addContextFrom</code> usage example</h4>
+<pre><code class="language-nix"><h-a>pkgs</h-a> = <h-n>import</h-n> <h-s>&lt;nixpkgs&gt;</h-s> { };
+addContextFrom pkgs.coreutils <h-s>"bar"</h-s>
+=&gt; <h-s>"bar"</h-s>
+</code></pre>
+<p>The context can be displayed using the <code>toString</code> function:</p>
+<pre><code class="language-nix">nix-repl&gt; <h-n>builtins</h-n>.getContext (lib.strings.addContextFrom pkgs.coreutils <h-s>"bar"</h-s>)
+{
+  <h-s>"/nix/store/m1s1d2dk2dqqlw3j90jl3cjy2cykbdxz-coreutils-9.5.drv"</h-s> = { ... };
+}
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.charToInt'><a href='functions/library/strings/#function-library-lib.strings.charToInt'>
+<code>lib.strings.charToInt</code>
+</a></h2>
+<p>Convert char to ascii value, must be in printable range</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>c</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>charToInt :: String -&gt; Int
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.charToInt</code> usage example</h4>
+<pre><code class="language-nix">charToInt <h-s>"A"</h-s>
+=&gt; <h-n>65</h-n>
+charToInt <h-s>"("</h-s>
+=&gt; <h-n>40</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.cmakeBool'><a href='functions/library/strings/#function-library-lib.strings.cmakeBool'>
+<code>lib.strings.cmakeBool</code>
+</a></h2>
+<p>Create a <code>&quot;-D&lt;condition&gt;={TRUE,FALSE}&quot;</code> string that can be passed to typical
+CMake invocations.</p>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>condition</code></p>
+</dt>
+<dd>
+<p>The condition to be made true or false</p>
+</dd>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>The controlling flag of the condition</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>cmakeBool :: String -&gt; Bool -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.cmakeBool</code> usage example</h4>
+<pre><code class="language-nix">cmakeBool <h-s>"ENABLE_STATIC_LIBS"</h-s> <h-n>false</h-n>
+=&gt; <h-s>"-DENABLESTATIC_LIBS:BOOL=FALSE"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.cmakeFeature'><a href='functions/library/strings/#function-library-lib.strings.cmakeFeature'>
+<code>lib.strings.cmakeFeature</code>
+</a></h2>
+<p>Create a <code>&quot;-D&lt;feature&gt;:STRING=&lt;value&gt;&quot;</code> string that can be passed to typical
+CMake invocations.
+This is the most typical usage, so it deserves a special case.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>The feature to be set</p>
+</dd>
+<dt>
+<p><code>value</code></p>
+</dt>
+<dd>
+<p>The desired value</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>cmakeFeature :: String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.cmakeFeature</code> usage example</h4>
+<pre><code class="language-nix">cmakeFeature <h-s>"MODULES"</h-s> <h-s>"badblock"</h-s>
+=&gt; <h-s>"-DMODULES:STRING=badblock"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.cmakeOptionType'><a href='functions/library/strings/#function-library-lib.strings.cmakeOptionType'>
+<code>lib.strings.cmakeOptionType</code>
+</a></h2>
+<p>Create a <code>&quot;-D&lt;feature&gt;:&lt;type&gt;=&lt;value&gt;&quot;</code> string that can be passed to typical
+CMake invocations.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>type</code></p>
+</dt>
+<dd>
+<p>The type of the feature to be set, as described in
+<a href="https://cmake.org/cmake/help/latest/command/set.html">the CMake set documentation</a>
+the possible values (case insensitive) are:
+BOOL FILEPATH PATH STRING INTERNAL LIST</p>
+</dd>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>The feature to be set</p>
+</dd>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>The feature to be set</p>
+</dd>
+<dt>
+<p><code>value</code></p>
+</dt>
+<dd>
+<p>The desired value</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>cmakeOptionType :: String -&gt; String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.cmakeOptionType</code> usage example</h4>
+<pre><code class="language-nix">cmakeOptionType <h-s>"string"</h-s> <h-s>"ENGINE"</h-s> <h-s>"sdl2"</h-s>
+=&gt; <h-s>"-DENGINE:STRING=sdl2"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.commonPrefixLength'><a href='functions/library/strings/#function-library-lib.strings.commonPrefixLength'>
+<code>lib.strings.commonPrefixLength</code>
+</a></h2>
+<p>Returns the length of the prefix that appears in both strings <code>a</code> and <code>b</code>.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>a</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>b</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>commonPrefixLength :: String -&gt; String -&gt; Int
+</code></pre>
+<h2 id='function-library-lib.strings.commonSuffixLength'><a href='functions/library/strings/#function-library-lib.strings.commonSuffixLength'>
+<code>lib.strings.commonSuffixLength</code>
+</a></h2>
+<p>Returns the length of the suffix common to both strings <code>a</code> and <code>b</code>.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>a</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>b</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>commonSuffixLength :: String -&gt; String -&gt; Int
+</code></pre>
+<h2 id='function-library-lib.strings.concatImapStrings'><a href='functions/library/strings/#function-library-lib.strings.concatImapStrings'>
+<code>lib.strings.concatImapStrings</code>
+</a></h2>
+<p>Like <code>concatMapStrings</code> except that the function <code>f</code> also gets the
+position as a parameter.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>f</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatImapStrings :: (Int -&gt; a -&gt; String) -&gt; [a] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatImapStrings</code> usage example</h4>
+<pre><code class="language-nix">concatImapStrings (pos: x: <h-s>"</h-s>${<h-n>toString</h-n> pos}<h-s>-</h-s>${x}<h-s>"</h-s>) [<h-s>"foo"</h-s> <h-s>"bar"</h-s>]
+=&gt; <h-s>"1-foo2-bar"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatImapStringsSep'><a href='functions/library/strings/#function-library-lib.strings.concatImapStringsSep'>
+<code>lib.strings.concatImapStringsSep</code>
+</a></h2>
+<p>Same as <code>concatMapStringsSep</code>, but the mapping function
+additionally receives the position of its argument.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>Separator to add between elements</p>
+</dd>
+<dt>
+<p><code>f</code></p>
+</dt>
+<dd>
+<p>Function that receives elements and their positions</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>List of input strings</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatIMapStringsSep :: String -&gt; (Int -&gt; a -&gt; String) -&gt; [a] -&gt; String
+</code></pre>
+</div>
+<div class='mmdoc-section'>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatImapStringsSep</code> usage example</h4>
+<pre><code class="language-nix">concatImapStringsSep <h-s>"-"</h-s> (pos: x: <h-n>toString</h-n> (x / pos)) [ <h-n>6</h-n> <h-n>6</h-n> <h-n>6</h-n> ]
+=&gt; <h-s>"6-3-2"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatLines'><a href='functions/library/strings/#function-library-lib.strings.concatLines'>
+<code>lib.strings.concatLines</code>
+</a></h2>
+<p>Concatenate a list of strings, adding a newline at the end of each one.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>List of strings.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatLines :: [String] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatLines</code> usage example</h4>
+<pre><code class="language-nix">concatLines [ <h-s>"foo"</h-s> <h-s>"bar"</h-s> ]
+=&gt; <h-s>"foo\nbar\n"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatMapAttrsStringSep'><a href='functions/library/strings/#function-library-lib.strings.concatMapAttrsStringSep'>
+<code>lib.strings.concatMapAttrsStringSep</code>
+</a></h2>
+<p>Like <a href="functions/library/strings/#function-library-lib.strings.concatMapStringsSep"><code>concatMapStringsSep</code></a>
+but takes an attribute set instead of a list.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>Separator to add between item strings</p>
+</dd>
+<dt>
+<p><code>f</code></p>
+</dt>
+<dd>
+<p>Function that takes each key and value and return a string</p>
+</dd>
+<dt>
+<p><code>attrs</code></p>
+</dt>
+<dd>
+<p>Attribute set to map from</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatMapAttrsStringSep :: String -&gt; (String -&gt; a -&gt; String) -&gt; { [String] :: a } -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatMapAttrsStringSep</code> usage example</h4>
+<pre><code class="language-nix">concatMapAttrsStringSep <h-s>"\n"</h-s> (name: value: <h-s>"</h-s>${name}<h-s>: foo-</h-s>${value}<h-s>"</h-s>) { <h-a>a</h-a> = <h-s>"0.1.0"</h-s>; <h-a>b</h-a> = <h-s>"0.2.0"</h-s>; }
+=&gt; <h-s>"a: foo-0.1.0\nb: foo-0.2.0"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatMapStrings'><a href='functions/library/strings/#function-library-lib.strings.concatMapStrings'>
+<code>lib.strings.concatMapStrings</code>
+</a></h2>
+<p>Map a function over a list and concatenate the resulting strings.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>f</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatMapStrings :: (a -&gt; String) -&gt; [a] -&gt; String
+</code></pre>
+</div>
+<div class='mmdoc-section'>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatMapStrings</code> usage example</h4>
+<pre><code class="language-nix">concatMapStrings (x: <h-s>"a"</h-s> + x) [<h-s>"foo"</h-s> <h-s>"bar"</h-s>]
+=&gt; <h-s>"afooabar"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatMapStringsSep'><a href='functions/library/strings/#function-library-lib.strings.concatMapStringsSep'>
+<code>lib.strings.concatMapStringsSep</code>
+</a></h2>
+<p>Maps a function over a list of strings and then concatenates the
+result with the specified separator interspersed between
+elements.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>Separator to add between elements</p>
+</dd>
+<dt>
+<p><code>f</code></p>
+</dt>
+<dd>
+<p>Function to map over the list</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>List of input strings</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatMapStringsSep :: String -&gt; (a -&gt; String) -&gt; [a] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatMapStringsSep</code> usage example</h4>
+<pre><code class="language-nix">concatMapStringsSep <h-s>"-"</h-s> (x: toUpper x)  [<h-s>"foo"</h-s> <h-s>"bar"</h-s> <h-s>"baz"</h-s>]
+=&gt; <h-s>"FOO-BAR-BAZ"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatStrings'><a href='functions/library/strings/#function-library-lib.strings.concatStrings'>
+<code>lib.strings.concatStrings</code>
+</a></h2>
+<p>Concatenate a list of strings.</p>
+<h3>Type</h3>
+<pre><code>concatStrings :: [String] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatStrings</code> usage example</h4>
+<pre><code class="language-nix">concatStrings [<h-s>"foo"</h-s> <h-s>"bar"</h-s>]
+=&gt; <h-s>"foobar"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.concatStringsSep'><a href='functions/library/strings/#function-library-lib.strings.concatStringsSep'>
+<code>lib.strings.concatStringsSep</code>
+</a></h2>
+<p>Concatenate a list of strings with a separator between each element</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>Separator to add between elements</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>List of input strings</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>concatStringsSep :: String -&gt; [String] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.concatStringsSep</code> usage example</h4>
+<pre><code class="language-nix">concatStringsSep <h-s>"/"</h-s> [<h-s>"usr"</h-s> <h-s>"local"</h-s> <h-s>"bin"</h-s>]
+=&gt; <h-s>"usr/local/bin"</h-s>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.enableFeature'><a href='functions/library/strings/#function-library-lib.strings.enableFeature'>
+<code>lib.strings.enableFeature</code>
+</a></h2>
+<p>Create an <code>&quot;--{enable,disable}-&lt;feature&gt;&quot;</code> string that can be passed to
+standard GNU Autoconf scripts.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>enableFeature :: Bool -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.enableFeature</code> usage example</h4>
+<pre><code class="language-nix">enableFeature <h-n>true</h-n> <h-s>"shared"</h-s>
+=&gt; <h-s>"--enable-shared"</h-s>
+enableFeature <h-n>false</h-n> <h-s>"shared"</h-s>
+=&gt; <h-s>"--disable-shared"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.enableFeatureAs'><a href='functions/library/strings/#function-library-lib.strings.enableFeatureAs'>
+<code>lib.strings.enableFeatureAs</code>
+</a></h2>
+<p>Create an <code>&quot;--{enable-&lt;feature&gt;=&lt;value&gt;,disable-&lt;feature&gt;}&quot;</code> string that
+can be passed to standard GNU Autoconf scripts.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+<dt>
+<p><code>value</code></p>
+</dt>
+<dd>
+<p>3. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>enableFeatureAs :: Bool -&gt; String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.enableFeatureAs</code> usage example</h4>
+<pre><code class="language-nix">enableFeatureAs <h-n>true</h-n> <h-s>"shared"</h-s> <h-s>"foo"</h-s>
+=&gt; <h-s>"--enable-shared=foo"</h-s>
+enableFeatureAs <h-n>false</h-n> <h-s>"shared"</h-s> (<h-n>throw</h-n> <h-s>"ignored"</h-s>)
+=&gt; <h-s>"--disable-shared"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.escape'><a href='functions/library/strings/#function-library-lib.strings.escape'>
+<code>lib.strings.escape</code>
+</a></h2>
+<p>Escape occurrence of the elements of <code>list</code> in <code>string</code> by
+prefixing it with a backslash.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escape :: [String] -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escape</code> usage example</h4>
+<pre><code class="language-nix">escape [<h-s>"("</h-s> <h-s>")"</h-s>] <h-s>"(foo)"</h-s>
+=&gt; <h-s>"\\(foo\\)"</h-s>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.escapeC'><a href='functions/library/strings/#function-library-lib.strings.escapeC'>
+<code>lib.strings.escapeC</code>
+</a></h2>
+<p>Escape occurrence of the element of <code>list</code> in <code>string</code> by
+converting to its ASCII value and prefixing it with \x.
+Only works for printable ascii characters.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeC :: [String] -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeC</code> usage example</h4>
+<pre><code class="language-nix">escapeC [<h-s>" "</h-s>] <h-s>"foo bar"</h-s>
+=&gt; <h-s>"foo\\x20bar"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.escapeNixIdentifier'><a href='functions/library/strings/#function-library-lib.strings.escapeNixIdentifier'>
+<code>lib.strings.escapeNixIdentifier</code>
+</a></h2>
+<p>Quotes a string <code>s</code> if it can't be used as an identifier directly.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeNixIdentifier :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeNixIdentifier</code> usage example</h4>
+<pre><code class="language-nix">escapeNixIdentifier <h-s>"hello"</h-s>
+=&gt; <h-s>"hello"</h-s>
+escapeNixIdentifier <h-s>"0abc"</h-s>
+=&gt; <h-s>"\"0abc\""</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.escapeNixString'><a href='functions/library/strings/#function-library-lib.strings.escapeNixString'>
+<code>lib.strings.escapeNixString</code>
+</a></h2>
+<p>Turn a string <code>s</code> into a Nix expression representing that string</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeNixString :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeNixString</code> usage example</h4>
+<pre><code class="language-nix">escapeNixString <h-s>"hello\${}\n"</h-s>
+=&gt; <h-s>"\"hello\\\${}\\n\""</h-s>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.escapeRegex'><a href='functions/library/strings/#function-library-lib.strings.escapeRegex'>
+<code>lib.strings.escapeRegex</code>
+</a></h2>
+<p>Turn a string <code>s</code> into an exact regular expression</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeRegex :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeRegex</code> usage example</h4>
+<pre><code class="language-nix">escapeRegex <h-s>"[^a-z]*"</h-s>
+=&gt; <h-s>"\\[\\^a-z]\\*"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.escapeShellArg'><a href='functions/library/strings/#function-library-lib.strings.escapeShellArg'>
+<code>lib.strings.escapeShellArg</code>
+</a></h2>
+<p>Quote <code>string</code> to be used safely within the Bourne shell if it has any
+special characters. Prior to escaping, if <code>string</code> is a path literal, copy
+it into the store; otherwise, coerce <code>string</code> to a string via <code>toString</code> if
+it is not one.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeShellArg :: a -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeShellArg</code> usage example</h4>
+<pre><code class="language-nix">escapeShellArg <h-s>"esc'ape\nme"</h-s>
+=&gt; <h-s>"'esc'\\''ape\nme'"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.escapeShellArgs'><a href='functions/library/strings/#function-library-lib.strings.escapeShellArgs'>
+<code>lib.strings.escapeShellArgs</code>
+</a></h2>
+<p>Quote all arguments that have special characters to be safely passed to the
+Bourne shell.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>args</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeShellArgs :: [String] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeShellArgs</code> usage example</h4>
+<pre><code class="language-nix">escapeShellArgs [<h-s>"one"</h-s> <h-s>"two three"</h-s> <h-s>"four'five"</h-s>]
+=&gt; <h-s>"one 'two three' 'four'\\''five'"</h-s>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.escapeURL'><a href='functions/library/strings/#function-library-lib.strings.escapeURL'>
+<code>lib.strings.escapeURL</code>
+</a></h2>
+<p>Escape the <code>string</code> so it can be safely placed inside a URL
+query.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeURL :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeURL</code> usage example</h4>
+<pre><code class="language-nix">escapeURL <h-s>"foo/bar baz"</h-s>
+=&gt; <h-s>"foo%2Fbar%20baz"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.escapeXML'><a href='functions/library/strings/#function-library-lib.strings.escapeXML'>
+<code>lib.strings.escapeXML</code>
+</a></h2>
+<p>Escapes a string <code>s</code> such that it is safe to include verbatim in an XML
+document.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>escapeXML :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.escapeXML</code> usage example</h4>
+<pre><code class="language-nix">escapeXML <h-s>''"test" 'test' &lt; &amp; &gt;''</h-s>
+=&gt; <h-s>"&amp;quot;test&amp;quot; &amp;apos;test&amp;apos; &amp;lt; &amp;amp; &amp;gt;"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.fileContents'><a href='functions/library/strings/#function-library-lib.strings.fileContents'>
+<code>lib.strings.fileContents</code>
+</a></h2>
+<p>Read the contents of a file removing the trailing \n</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>file</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>fileContents :: Path -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.fileContents</code> usage example</h4>
+<pre><code class="language-nix">$ echo <h-s>"1.0"</h-s> &gt; <h-s>./version</h-s>
+
+fileContents <h-s>./version</h-s>
+=&gt; <h-s>"1.0"</h-s>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.fixedWidthNumber'><a href='functions/library/strings/#function-library-lib.strings.fixedWidthNumber'>
+<code>lib.strings.fixedWidthNumber</code>
+</a></h2>
+<p>Format a number adding leading zeroes up to fixed width.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>width</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>n</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>fixedWidthNumber :: Int -&gt; Int -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.fixedWidthNumber</code> usage example</h4>
+<pre><code class="language-nix">fixedWidthNumber <h-n>5</h-n> <h-n>15</h-n>
+=&gt; <h-s>"00015"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.fixedWidthString'><a href='functions/library/strings/#function-library-lib.strings.fixedWidthString'>
+<code>lib.strings.fixedWidthString</code>
+</a></h2>
+<p>Create a fixed width string with additional prefix to match
+required width.</p>
+<p>This function will fail if the input string is longer than the
+requested length.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>width</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>filler</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>3. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>fixedWidthString :: Int -&gt; String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.fixedWidthString</code> usage example</h4>
+<pre><code class="language-nix">fixedWidthString <h-n>5</h-n> <h-s>"0"</h-s> (<h-n>toString</h-n> <h-n>15</h-n>)
+=&gt; <h-s>"00015"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.floatToString'><a href='functions/library/strings/#function-library-lib.strings.floatToString'>
+<code>lib.strings.floatToString</code>
+</a></h2>
+<p>Convert a float to a string, but emit a warning when precision is lost
+during the conversion</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>float</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>floatToString :: Float -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.floatToString</code> usage example</h4>
+<pre><code class="language-nix">floatToString <h-n>0.000001</h-n>
+=&gt; <h-s>"0.000001"</h-s>
+floatToString <h-n>0.0000001</h-n>
+=&gt; trace: warning: Imprecise conversion from float to string <h-n>0.000000</h-n>
+   <h-s>"0.000000"</h-s>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.getName'><a href='functions/library/strings/#function-library-lib.strings.getName'>
+<code>lib.strings.getName</code>
+</a></h2>
+<p>This function takes an argument <code>x</code> that's either a derivation or a
+derivation's &quot;name&quot; attribute and extracts the name part from that
+argument.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>x</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>getName :: String | Derivation -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.getName</code> usage example</h4>
+<pre><code class="language-nix">getName <h-s>"youtube-dl-2016.01.01"</h-s>
+=&gt; <h-s>"youtube-dl"</h-s>
+getName pkgs.youtube-dl
+=&gt; <h-s>"youtube-dl"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.getVersion'><a href='functions/library/strings/#function-library-lib.strings.getVersion'>
+<code>lib.strings.getVersion</code>
+</a></h2>
+<p>This function takes an argument <code>x</code> that's either a derivation or a
+derivation's &quot;name&quot; attribute and extracts the version part from that
+argument.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>x</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>getVersion :: String | Derivation -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.getVersion</code> usage example</h4>
+<pre><code class="language-nix">getVersion <h-s>"youtube-dl-2016.01.01"</h-s>
+=&gt; <h-s>"2016.01.01"</h-s>
+getVersion pkgs.youtube-dl
+=&gt; <h-s>"2016.01.01"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.hasInfix'><a href='functions/library/strings/#function-library-lib.strings.hasInfix'>
+<code>lib.strings.hasInfix</code>
+</a></h2>
+<p>Determine whether a string contains the given infix</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>infix</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>content</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>hasInfix :: String -&gt; String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.hasInfix</code> usage example</h4>
+<pre><code class="language-nix">hasInfix <h-s>"bc"</h-s> <h-s>"abcd"</h-s>
+=&gt; <h-n>true</h-n>
+hasInfix <h-s>"ab"</h-s> <h-s>"abcd"</h-s>
+=&gt; <h-n>true</h-n>
+hasInfix <h-s>"cd"</h-s> <h-s>"abcd"</h-s>
+=&gt; <h-n>true</h-n>
+hasInfix <h-s>"foo"</h-s> <h-s>"abcd"</h-s>
+=&gt; <h-n>false</h-n>
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.hasPrefix'><a href='functions/library/strings/#function-library-lib.strings.hasPrefix'>
+<code>lib.strings.hasPrefix</code>
+</a></h2>
+<p>Determine whether a string has given prefix.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>pref</code></p>
+</dt>
+<dd>
+<p>Prefix to check for</p>
+</dd>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>Input string</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>hasPrefix :: String -&gt; String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.hasPrefix</code> usage example</h4>
+<pre><code class="language-nix">hasPrefix <h-s>"foo"</h-s> <h-s>"foobar"</h-s>
+=&gt; <h-n>true</h-n>
+hasPrefix <h-s>"foo"</h-s> <h-s>"barfoo"</h-s>
+=&gt; <h-n>false</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.hasSuffix'><a href='functions/library/strings/#function-library-lib.strings.hasSuffix'>
+<code>lib.strings.hasSuffix</code>
+</a></h2>
+<p>Determine whether a string has given suffix.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>suffix</code></p>
+</dt>
+<dd>
+<p>Suffix to check for</p>
+</dd>
+<dt>
+<p><code>content</code></p>
+</dt>
+<dd>
+<p>Input string</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>hasSuffix :: String -&gt; String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.hasSuffix</code> usage example</h4>
+<pre><code class="language-nix">hasSuffix <h-s>"foo"</h-s> <h-s>"foobar"</h-s>
+=&gt; <h-n>false</h-n>
+hasSuffix <h-s>"foo"</h-s> <h-s>"barfoo"</h-s>
+=&gt; <h-n>true</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.intersperse'><a href='functions/library/strings/#function-library-lib.strings.intersperse'>
+<code>lib.strings.intersperse</code>
+</a></h2>
+<p>Place an element between each element of a list</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>separator</code></p>
+</dt>
+<dd>
+<p>Separator to add between elements</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>Input list</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>intersperse :: a -&gt; [a] -&gt; [a]
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.intersperse</code> usage example</h4>
+<pre><code class="language-nix">intersperse <h-s>"/"</h-s> [<h-s>"usr"</h-s> <h-s>"local"</h-s> <h-s>"bin"</h-s>]
+=&gt; [<h-s>"usr"</h-s> <h-s>"/"</h-s> <h-s>"local"</h-s> <h-s>"/"</h-s> <h-s>"bin"</h-s>].
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.isConvertibleWithToString'><a href='functions/library/strings/#function-library-lib.strings.isConvertibleWithToString'>
+<code>lib.strings.isConvertibleWithToString</code>
+</a></h2>
+<p>Check whether a list or other value <code>x</code> can be passed to <code>toString</code>.</p>
+<p>Many types of value are coercible to string this way, including <code>int</code>, <code>float</code>,
+<code>null</code>, <code>bool</code>, <code>list</code> of similarly coercible values.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>val</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>isConvertibleWithToString :: Any -&gt; Bool
+</code></pre>
+<h2 id='function-library-lib.strings.isStorePath'><a href='functions/library/strings/#function-library-lib.strings.isStorePath'>
+<code>lib.strings.isStorePath</code>
+</a></h2>
+<p>Check whether a value <code>x</code> is a store path.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>x</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>isStorePath :: Any -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.isStorePath</code> usage example</h4>
+<pre><code class="language-nix">isStorePath <h-s>"/nix/store/d945ibfx9x185xf04b890y4f9g3cbb63-python-2.7.11/bin/python"</h-s>
+=&gt; <h-n>false</h-n>
+isStorePath <h-s>"/nix/store/d945ibfx9x185xf04b890y4f9g3cbb63-python-2.7.11"</h-s>
+=&gt; <h-n>true</h-n>
+isStorePath pkgs.python
+=&gt; <h-n>true</h-n>
+isStorePath [] || isStorePath <h-n>42</h-n> || isStorePath {} || …
+=&gt; <h-n>false</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.isStringLike'><a href='functions/library/strings/#function-library-lib.strings.isStringLike'>
+<code>lib.strings.isStringLike</code>
+</a></h2>
+<p>Check whether a value can be coerced to a string.
+The value must be a string, path, or attribute set.</p>
+<p>String-like values can be used without explicit conversion in
+string interpolations and in most functions that expect a string.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>x</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>isStringLike :: Any -&gt; Bool
+</code></pre>
+<h2 id='function-library-lib.strings.isValidPosixName'><a href='functions/library/strings/#function-library-lib.strings.isValidPosixName'>
+<code>lib.strings.isValidPosixName</code>
+</a></h2>
+<p>Test whether the given <code>name</code> is a valid POSIX shell variable name.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>name</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>isValidPosixName :: String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.isValidPosixName</code> usage example</h4>
+<pre><code class="language-nix">isValidPosixName <h-s>"foo_bar000"</h-s>
+=&gt; <h-n>true</h-n>
+isValidPosixName <h-s>"0-bad.jpg"</h-s>
+=&gt; <h-n>false</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.join'><a href='functions/library/strings/#function-library-lib.strings.join'>
+<code>lib.strings.join</code>
+</a></h2>
+<p>Concatenates a list of strings with a separator between each element.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>Separator to add between elements</p>
+</dd>
+<dt>
+<p><code>list</code></p>
+</dt>
+<dd>
+<p>List of strings that will be joined</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>join :: String -&gt; [String] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.join</code> usage example</h4>
+<pre><code class="language-nix">join <h-s>", "</h-s> [<h-s>"foo"</h-s> <h-s>"bar"</h-s>]
+=&gt; <h-s>"foo, bar"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.levenshtein'><a href='functions/library/strings/#function-library-lib.strings.levenshtein'>
+<code>lib.strings.levenshtein</code>
+</a></h2>
+<p>Computes the Levenshtein distance between two strings <code>a</code> and <code>b</code>.</p>
+<p>Complexity O(n*m) where n and m are the lengths of the strings.
+Algorithm adjusted from <a href="https://stackoverflow.com/a/9750974/6605742">this stackoverflow comment</a></p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>a</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>b</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>levenshtein :: String -&gt; String -&gt; Int
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.levenshtein</code> usage example</h4>
+<pre><code class="language-nix">levenshtein <h-s>"foo"</h-s> <h-s>"foo"</h-s>
+=&gt; <h-n>0</h-n>
+levenshtein <h-s>"book"</h-s> <h-s>"hook"</h-s>
+=&gt; <h-n>1</h-n>
+levenshtein <h-s>"hello"</h-s> <h-s>"Heyo"</h-s>
+=&gt; <h-n>3</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.levenshteinAtMost'><a href='functions/library/strings/#function-library-lib.strings.levenshteinAtMost'>
+<code>lib.strings.levenshteinAtMost</code>
+</a></h2>
+<p>Returns whether the levenshtein distance between two strings <code>a</code> and <code>b</code> is at most some value <code>k</code>.</p>
+<p>Complexity is O(min(n,m)) for k &lt;= 2 and O(n*m) otherwise</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>k</code></p>
+</dt>
+<dd>
+<p>Distance threshold</p>
+</dd>
+<dt>
+<p><code>a</code></p>
+</dt>
+<dd>
+<p>String <code>a</code></p>
+</dd>
+<dt>
+<p><code>b</code></p>
+</dt>
+<dd>
+<p>String <code>b</code></p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>levenshteinAtMost :: Int -&gt; String -&gt; String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.levenshteinAtMost</code> usage example</h4>
+<pre><code class="language-nix">levenshteinAtMost <h-n>0</h-n> <h-s>"foo"</h-s> <h-s>"foo"</h-s>
+=&gt; <h-n>true</h-n>
+levenshteinAtMost <h-n>1</h-n> <h-s>"foo"</h-s> <h-s>"boa"</h-s>
+=&gt; <h-n>false</h-n>
+levenshteinAtMost <h-n>2</h-n> <h-s>"foo"</h-s> <h-s>"boa"</h-s>
+=&gt; <h-n>true</h-n>
+levenshteinAtMost <h-n>2</h-n> <h-s>"This is a sentence"</h-s> <h-s>"this is a sentense."</h-s>
+=&gt; <h-n>false</h-n>
+levenshteinAtMost <h-n>3</h-n> <h-s>"This is a sentence"</h-s> <h-s>"this is a sentense."</h-s>
+=&gt; <h-n>true</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.makeBinPath'><a href='functions/library/strings/#function-library-lib.strings.makeBinPath'>
+<code>lib.strings.makeBinPath</code>
+</a></h2>
+<p>Construct a binary search path (such as $PATH) containing the
+binaries for a set of packages.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>packages</code></p>
+</dt>
+<dd>
+<p>List of packages</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>makeBinPath :: [Derivation] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.makeBinPath</code> usage example</h4>
+<pre><code class="language-nix">makeBinPath [<h-s>"/root"</h-s> <h-s>"/usr"</h-s> <h-s>"/usr/local"</h-s>]
+=&gt; <h-s>"/root/bin:/usr/bin:/usr/local/bin"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.makeIncludePath'><a href='functions/library/strings/#function-library-lib.strings.makeIncludePath'>
+<code>lib.strings.makeIncludePath</code>
+</a></h2>
+<p>Construct an include search path (such as C_INCLUDE_PATH) containing the
+header files for a set of packages or paths.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>packages</code></p>
+</dt>
+<dd>
+<p>List of packages</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>makeIncludePath :: [Derivation] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.makeIncludePath</code> usage example</h4>
+<pre><code class="language-nix">makeIncludePath [ <h-s>"/usr"</h-s> <h-s>"/usr/local"</h-s> ]
+=&gt; <h-s>"/usr/include:/usr/local/include"</h-s>
+<h-a>pkgs</h-a> = <h-n>import</h-n> <h-s>&lt;nixpkgs&gt;</h-s> { }
+makeIncludePath [ pkgs.openssl pkgs.zlib ]
+=&gt; <h-s>"/nix/store/9rz8gxhzf8sw4kf2j2f1grr49w8zx5vj-openssl-1.0.1r-dev/include:/nix/store/wwh7mhwh269sfjkm6k5665b5kgp7jrk2-zlib-1.2.8-dev/include"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.makeLibraryPath'><a href='functions/library/strings/#function-library-lib.strings.makeLibraryPath'>
+<code>lib.strings.makeLibraryPath</code>
+</a></h2>
+<p>Construct a library search path (such as RPATH) containing the
+libraries for a set of packages</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>packages</code></p>
+</dt>
+<dd>
+<p>List of packages</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>makeLibraryPath :: [Derivation] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.makeLibraryPath</code> usage example</h4>
+<pre><code class="language-nix">makeLibraryPath [ <h-s>"/usr"</h-s> <h-s>"/usr/local"</h-s> ]
+=&gt; <h-s>"/usr/lib:/usr/local/lib"</h-s>
+<h-a>pkgs</h-a> = <h-n>import</h-n> <h-s>&lt;nixpkgs&gt;</h-s> { }
+makeLibraryPath [ pkgs.openssl pkgs.zlib ]
+=&gt; <h-s>"/nix/store/9rz8gxhzf8sw4kf2j2f1grr49w8zx5vj-openssl-1.0.1r/lib:/nix/store/wwh7mhwh269sfjkm6k5665b5kgp7jrk2-zlib-1.2.8/lib"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.makeSearchPath'><a href='functions/library/strings/#function-library-lib.strings.makeSearchPath'>
+<code>lib.strings.makeSearchPath</code>
+</a></h2>
+<p>Construct a Unix-style, colon-separated search path consisting of
+the given <code>subDir</code> appended to each of the given paths.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>subDir</code></p>
+</dt>
+<dd>
+<p>Directory name to append</p>
+</dd>
+<dt>
+<p><code>paths</code></p>
+</dt>
+<dd>
+<p>List of base paths</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>makeSearchPath :: String -&gt; [String] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.makeSearchPath</code> usage example</h4>
+<pre><code class="language-nix">makeSearchPath <h-s>"bin"</h-s> [<h-s>"/root"</h-s> <h-s>"/usr"</h-s> <h-s>"/usr/local"</h-s>]
+=&gt; <h-s>"/root/bin:/usr/bin:/usr/local/bin"</h-s>
+makeSearchPath <h-s>"bin"</h-s> [<h-s>""</h-s>]
+=&gt; <h-s>"/bin"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.makeSearchPathOutput'><a href='functions/library/strings/#function-library-lib.strings.makeSearchPathOutput'>
+<code>lib.strings.makeSearchPathOutput</code>
+</a></h2>
+<p>Construct a Unix-style search path by appending the given
+<code>subDir</code> to the specified <code>output</code> of each of the packages.</p>
+<p>If no output by the given name is found, fallback to <code>.out</code> and then to
+the default.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>output</code></p>
+</dt>
+<dd>
+<p>Package output to use</p>
+</dd>
+<dt>
+<p><code>subDir</code></p>
+</dt>
+<dd>
+<p>Directory name to append</p>
+</dd>
+<dt>
+<p><code>pkgs</code></p>
+</dt>
+<dd>
+<p>List of packages</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>makeSearchPathOutput :: String -&gt; String -&gt; [Derivation] -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.makeSearchPathOutput</code> usage example</h4>
+<pre><code class="language-nix">makeSearchPathOutput <h-s>"dev"</h-s> <h-s>"bin"</h-s> [ pkgs.openssl pkgs.zlib ]
+=&gt; <h-s>"/nix/store/9rz8gxhzf8sw4kf2j2f1grr49w8zx5vj-openssl-1.0.1r-dev/bin:/nix/store/wwh7mhwh269sfjkm6k5665b5kgp7jrk2-zlib-1.2.8/bin"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.mesonBool'><a href='functions/library/strings/#function-library-lib.strings.mesonBool'>
+<code>lib.strings.mesonBool</code>
+</a></h2>
+<p>Create a <code>&quot;-D&lt;condition&gt;={true,false}&quot;</code> string that can be passed to typical
+Meson invocations.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>condition</code></p>
+</dt>
+<dd>
+<p>The condition to be made true or false</p>
+</dd>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>The controlling flag of the condition</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>mesonBool :: String -&gt; Bool -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.mesonBool</code> usage example</h4>
+<pre><code class="language-nix">mesonBool <h-s>"hardened"</h-s> <h-n>true</h-n>
+=&gt; <h-s>"-Dhardened=true"</h-s>
+mesonBool <h-s>"static"</h-s> <h-n>false</h-n>
+=&gt; <h-s>"-Dstatic=false"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.mesonEnable'><a href='functions/library/strings/#function-library-lib.strings.mesonEnable'>
+<code>lib.strings.mesonEnable</code>
+</a></h2>
+<p>Create a <code>&quot;-D&lt;feature&gt;={enabled,disabled}&quot;</code> string that can be passed to
+typical Meson invocations.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>The feature to be enabled or disabled</p>
+</dd>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>The controlling flag</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>mesonEnable :: String -&gt; Bool -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.mesonEnable</code> usage example</h4>
+<pre><code class="language-nix">mesonEnable <h-s>"docs"</h-s> <h-n>true</h-n>
+=&gt; <h-s>"-Ddocs=enabled"</h-s>
+mesonEnable <h-s>"savage"</h-s> <h-n>false</h-n>
+=&gt; <h-s>"-Dsavage=disabled"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.mesonOption'><a href='functions/library/strings/#function-library-lib.strings.mesonOption'>
+<code>lib.strings.mesonOption</code>
+</a></h2>
+<p>Create a <code>&quot;-D&lt;feature&gt;=&lt;value&gt;&quot;</code> string that can be passed to typical Meson
+invocations.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>The feature to be set</p>
+</dd>
+<dt>
+<p><code>value</code></p>
+</dt>
+<dd>
+<p>The desired value</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>mesonOption :: String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.mesonOption</code> usage example</h4>
+<pre><code class="language-nix">mesonOption <h-s>"engine"</h-s> <h-s>"opengl"</h-s>
+=&gt; <h-s>"-Dengine=opengl"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.nameFromURL'><a href='functions/library/strings/#function-library-lib.strings.nameFromURL'>
+<code>lib.strings.nameFromURL</code>
+</a></h2>
+<p>Extract name and version from a URL as shown in the examples.</p>
+<p>Separator <code>sep</code> is used to determine the end of the extension.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>url</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>nameFromURL :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.nameFromURL</code> usage example</h4>
+<pre><code class="language-nix">nameFromURL <h-s>"https://nixos.org/releases/nix/nix-1.7/nix-1.7-x86_64-linux.tar.bz2"</h-s> <h-s>"-"</h-s>
+=&gt; <h-s>"nix"</h-s>
+nameFromURL <h-s>"https://nixos.org/releases/nix/nix-1.7/nix-1.7-x86_64-linux.tar.bz2"</h-s> <h-s>"_"</h-s>
+=&gt; <h-s>"nix-1.7-x86"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.normalizePath'><a href='functions/library/strings/#function-library-lib.strings.normalizePath'>
+<code>lib.strings.normalizePath</code>
+</a></h2>
+<p>Normalize path, removing extraneous /s</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>normalizePath :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.normalizePath</code> usage example</h4>
+<pre><code class="language-nix">normalizePath <h-s>"/a//b///c/"</h-s>
+=&gt; <h-s>"/a/b/c/"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.optionalString'><a href='functions/library/strings/#function-library-lib.strings.optionalString'>
+<code>lib.strings.optionalString</code>
+</a></h2>
+<p>Depending on the boolean <code>cond</code>, return either the given string
+or the empty string. Useful to concatenate against a bigger string.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>cond</code></p>
+</dt>
+<dd>
+<p>Condition</p>
+</dd>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>String to return if condition is true</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>optionalString :: Bool -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.optionalString</code> usage example</h4>
+<pre><code class="language-nix">optionalString <h-n>true</h-n> <h-s>"some-string"</h-s>
+=&gt; <h-s>"some-string"</h-s>
+optionalString <h-n>false</h-n> <h-s>"some-string"</h-s>
+=&gt; <h-s>""</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.removePrefix'><a href='functions/library/strings/#function-library-lib.strings.removePrefix'>
+<code>lib.strings.removePrefix</code>
+</a></h2>
+<p>Returns a string without the specified prefix, if the prefix matches.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>prefix</code></p>
+</dt>
+<dd>
+<p>Prefix to remove if it matches</p>
+</dd>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>Input string</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>removePrefix :: String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.removePrefix</code> usage example</h4>
+<pre><code class="language-nix">removePrefix <h-s>"foo."</h-s> <h-s>"foo.bar.baz"</h-s>
+=&gt; <h-s>"bar.baz"</h-s>
+removePrefix <h-s>"xxx"</h-s> <h-s>"foo.bar.baz"</h-s>
+=&gt; <h-s>"foo.bar.baz"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.removeSuffix'><a href='functions/library/strings/#function-library-lib.strings.removeSuffix'>
+<code>lib.strings.removeSuffix</code>
+</a></h2>
+<p>Returns a string without the specified suffix, if the suffix matches.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>suffix</code></p>
+</dt>
+<dd>
+<p>Suffix to remove if it matches</p>
+</dd>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>Input string</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>removeSuffix :: String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.removeSuffix</code> usage example</h4>
+<pre><code class="language-nix">removeSuffix <h-s>"front"</h-s> <h-s>"homefront"</h-s>
+=&gt; <h-s>"home"</h-s>
+removeSuffix <h-s>"xxx"</h-s> <h-s>"homefront"</h-s>
+=&gt; <h-s>"homefront"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.replaceString'><a href='functions/library/strings/#function-library-lib.strings.replaceString'>
+<code>lib.strings.replaceString</code>
+</a></h2>
+<p>Given string <code>s</code>, replace every occurrence of the string <code>from</code> with the string <code>to</code>.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>from</code></p>
+</dt>
+<dd>
+<p>The string to be replaced</p>
+</dd>
+<dt>
+<p><code>to</code></p>
+</dt>
+<dd>
+<p>The string to replace with</p>
+</dd>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>The original string where replacements will be made</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>replaceString :: String -&gt; String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.replaceString</code> usage example</h4>
+<pre><code class="language-nix">replaceString <h-s>"world"</h-s> <h-s>"Nix"</h-s> <h-s>"Hello, world!"</h-s>
+=&gt; <h-s>"Hello, Nix!"</h-s>
+replaceString <h-s>"."</h-s> <h-s>"_"</h-s> <h-s>"v1.2.3"</h-s>
+=&gt; <h-s>"v1_2_3"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.replicate'><a href='functions/library/strings/#function-library-lib.strings.replicate'>
+<code>lib.strings.replicate</code>
+</a></h2>
+<p>Repeat a string <code>n</code> times,
+and concatenate the parts into a new string.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>n</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>replicate :: Int -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.replicate</code> usage example</h4>
+<pre><code class="language-nix">replicate <h-n>3</h-n> <h-s>"v"</h-s>
+=&gt; <h-s>"vvv"</h-s>
+replicate <h-n>5</h-n> <h-s>"hello"</h-s>
+=&gt; <h-s>"hellohellohellohellohello"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.sanitizeDerivationName'><a href='functions/library/strings/#function-library-lib.strings.sanitizeDerivationName'>
+<code>lib.strings.sanitizeDerivationName</code>
+</a></h2>
+<p>Creates a valid derivation name from a potentially invalid one.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>sanitizeDerivationName :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.sanitizeDerivationName</code> usage example</h4>
+<pre><code class="language-nix">sanitizeDerivationName <h-s>"../hello.bar # foo"</h-s>
+=&gt; <h-s>"-hello.bar-foo"</h-s>
+sanitizeDerivationName <h-s>""</h-s>
+=&gt; <h-s>"unknown"</h-s>
+sanitizeDerivationName pkgs.hello
+=&gt; <h-s>"-nix-store-2g75chlbpxlrqn15zlby2dfh8hr9qwbk-hello-2.10"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.splitString'><a href='functions/library/strings/#function-library-lib.strings.splitString'>
+<code>lib.strings.splitString</code>
+</a></h2>
+<p>Cut a string with a separator and produces a list of strings which
+were separated by this separator.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>sep</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>splitString :: String -&gt; String -&gt; [String]
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.splitString</code> usage example</h4>
+<pre><code class="language-nix">splitString <h-s>"."</h-s> <h-s>"foo.bar.baz"</h-s>
+=&gt; [ <h-s>"foo"</h-s> <h-s>"bar"</h-s> <h-s>"baz"</h-s> ]
+splitString <h-s>"/"</h-s> <h-s>"/usr/local/bin"</h-s>
+=&gt; [ <h-s>""</h-s> <h-s>"usr"</h-s> <h-s>"local"</h-s> <h-s>"bin"</h-s> ]
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.splitStringBy'><a href='functions/library/strings/#function-library-lib.strings.splitStringBy'>
+<code>lib.strings.splitStringBy</code>
+</a></h2>
+<p>Splits a string into substrings based on a predicate that examines adjacent characters.</p>
+<p>This function provides a flexible way to split strings by checking pairs of characters
+against a custom predicate function. Unlike simpler splitting functions, this allows
+for context-aware splitting based on character transitions and patterns.</p>
+</div>
+<div class='mmdoc-section'>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>predicate</code></p>
+</dt>
+<dd>
+<p>Function that takes two arguments (previous character and current character)
+and returns true when the string should be split at the current position.
+For the first character, previous will be &quot;&quot; (empty string).</p>
+</dd>
+<dt>
+<p><code>keepSplit</code></p>
+</dt>
+<dd>
+<p>Boolean that determines whether the splitting character should be kept as
+part of the result. If true, the character will be included at the beginning
+of the next substring; if false, it will be discarded.</p>
+</dd>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>The input string to split.</p>
+</dd>
+</dl>
+<h3>Return</h3>
+<p>A list of substrings from the original string, split according to the predicate.</p>
+<h3>Type</h3>
+<pre><code>splitStringBy :: (String -&gt; String -&gt; Bool) -&gt; Bool -&gt; String -&gt; [String]
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.splitStringBy</code> usage example</h4>
+<p>Split on periods and hyphens, discarding the separators:</p>
+<pre><code class="language-nix">splitStringBy (prev: curr: <h-n>builtins</h-n>.elem curr [ <h-s>"."</h-s> <h-s>"-"</h-s> ]) <h-n>false</h-n> <h-s>"foo.bar-baz"</h-s>
+=&gt; [ <h-s>"foo"</h-s> <h-s>"bar"</h-s> <h-s>"baz"</h-s> ]
+</code></pre>
+<p>Split on transitions from lowercase to uppercase, keeping the uppercase characters:</p>
+<pre><code class="language-nix">splitStringBy (prev: curr: <h-n>builtins</h-n>.match <h-s>"[a-z]"</h-s> prev != <h-n>null</h-n> &amp;&amp; <h-n>builtins</h-n>.match <h-s>"[A-Z]"</h-s> curr != <h-n>null</h-n>) <h-n>true</h-n> <h-s>"fooBarBaz"</h-s>
+=&gt; [ <h-s>"foo"</h-s> <h-s>"Bar"</h-s> <h-s>"Baz"</h-s> ]
+</code></pre>
+<p>Handle leading separators correctly:</p>
+<pre><code class="language-nix">splitStringBy (prev: curr: <h-n>builtins</h-n>.elem curr [ <h-s>"."</h-s> ]) <h-n>false</h-n> <h-s>".foo.bar.baz"</h-s>
+=&gt; [ <h-s>""</h-s> <h-s>"foo"</h-s> <h-s>"bar"</h-s> <h-s>"baz"</h-s> ]
+</code></pre>
+<p>Handle trailing separators correctly:</p>
+<pre><code class="language-nix">splitStringBy (prev: curr: <h-n>builtins</h-n>.elem curr [ <h-s>"."</h-s> ]) <h-n>false</h-n> <h-s>"foo.bar.baz."</h-s>
+=&gt; [ <h-s>"foo"</h-s> <h-s>"bar"</h-s> <h-s>"baz"</h-s> <h-s>""</h-s> ]
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.stringAsChars'><a href='functions/library/strings/#function-library-lib.strings.stringAsChars'>
+<code>lib.strings.stringAsChars</code>
+</a></h2>
+<p>Manipulate a string character by character and replace them by
+strings before concatenating the results.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>f</code></p>
+</dt>
+<dd>
+<p>Function to map over each individual character</p>
+</dd>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>Input string</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>stringAsChars :: (String -&gt; String) -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.stringAsChars</code> usage example</h4>
+<pre><code class="language-nix">stringAsChars (x: <h-k>if</h-k> x == <h-s>"a"</h-s> <h-k>then</h-k> <h-s>"i"</h-s> <h-k>else</h-k> x) <h-s>"nax"</h-s>
+=&gt; <h-s>"nix"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.stringToCharacters'><a href='functions/library/strings/#function-library-lib.strings.stringToCharacters'>
+<code>lib.strings.stringToCharacters</code>
+</a></h2>
+<p>Convert a string <code>s</code> to a list of characters (i.e. singleton strings).
+This allows you to, e.g., map a function over each character.  However,
+note that this will likely be horribly inefficient; Nix is not a
+general purpose programming language. Complex string manipulations
+should, if appropriate, be done in a derivation.
+Also note that Nix treats strings as a list of bytes and thus doesn't
+handle unicode.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>stringToCharacters :: String -&gt; [String]
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.stringToCharacters</code> usage example</h4>
+<pre><code class="language-nix">stringToCharacters <h-s>""</h-s>
+=&gt; [ ]
+stringToCharacters <h-s>"abc"</h-s>
+=&gt; [ <h-s>"a"</h-s> <h-s>"b"</h-s> <h-s>"c"</h-s> ]
+stringToCharacters <h-s>"🦄"</h-s>
+=&gt; [ <h-s>"�"</h-s> <h-s>"�"</h-s> <h-s>"�"</h-s> <h-s>"�"</h-s> ]
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.toCamelCase'><a href='functions/library/strings/#function-library-lib.strings.toCamelCase'>
+<code>lib.strings.toCamelCase</code>
+</a></h2>
+<p>Converts a string to camelCase. Handles snake_case, PascalCase,
+kebab-case strings as well as strings delimited by spaces.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>string</code></p>
+</dt>
+<dd>
+<p>The string to convert to camelCase</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toCamelCase :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toCamelCase</code> usage example</h4>
+<pre><code class="language-nix">toCamelCase <h-s>"hello-world"</h-s>
+=&gt; <h-s>"helloWorld"</h-s>
+toCamelCase <h-s>"hello_world"</h-s>
+=&gt; <h-s>"helloWorld"</h-s>
+toCamelCase <h-s>"hello world"</h-s>
+=&gt; <h-s>"helloWorld"</h-s>
+toCamelCase <h-s>"HelloWorld"</h-s>
+=&gt; <h-s>"helloWorld"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.toInt'><a href='functions/library/strings/#function-library-lib.strings.toInt'>
+<code>lib.strings.toInt</code>
+</a></h2>
+<p>Parse a string as an int. Does not support parsing of integers with preceding zero due to
+ambiguity between zero-padded and octal numbers. See <code>toIntBase10</code>.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>A string to be interpreted as an int.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toInt :: String -&gt; Int
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toInt</code> usage example</h4>
+<pre><code class="language-nix">toInt <h-s>"1337"</h-s>
+=&gt; <h-n>1337</h-n>
+
+toInt <h-s>"-4"</h-s>
+=&gt; -4
+
+toInt <h-s>" 123 "</h-s>
+=&gt; <h-n>123</h-n>
+
+toInt <h-s>"00024"</h-s>
+=&gt; error: Ambiguity <h-k>in</h-k> interpretation of <h-n>00024</h-n> between octal and zero padded integer.
+
+toInt <h-s>"3.14"</h-s>
+=&gt; error: floating point JSON numbers are not supported
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.toIntBase10'><a href='functions/library/strings/#function-library-lib.strings.toIntBase10'>
+<code>lib.strings.toIntBase10</code>
+</a></h2>
+<p>Parse a string as a base 10 int. This supports parsing of zero-padded integers.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>A string to be interpreted as an int.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toIntBase10 :: String -&gt; Int
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toIntBase10</code> usage example</h4>
+<pre><code class="language-nix">toIntBase10 <h-s>"1337"</h-s>
+=&gt; <h-n>1337</h-n>
+
+toIntBase10 <h-s>"-4"</h-s>
+=&gt; -4
+
+toIntBase10 <h-s>" 123 "</h-s>
+=&gt; <h-n>123</h-n>
+
+toIntBase10 <h-s>"00024"</h-s>
+=&gt; <h-n>24</h-n>
+
+toIntBase10 <h-s>"3.14"</h-s>
+=&gt; error: floating point JSON numbers are not supported
+</code></pre>
+</div>
+</div>
+<div class='mmdoc-section'>
+<h2 id='function-library-lib.strings.toLower'><a href='functions/library/strings/#function-library-lib.strings.toLower'>
+<code>lib.strings.toLower</code>
+</a></h2>
+<p>Converts an ASCII string <code>s</code> to lower-case.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>The string to convert to lower-case.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toLower :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toLower</code> usage example</h4>
+<pre><code class="language-nix">toLower <h-s>"HOME"</h-s>
+=&gt; <h-s>"home"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.toSentenceCase'><a href='functions/library/strings/#function-library-lib.strings.toSentenceCase'>
+<code>lib.strings.toSentenceCase</code>
+</a></h2>
+<p>Converts the first character of a string <code>s</code> to upper-case and leaves the
+remainder lower-case.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>str</code></p>
+</dt>
+<dd>
+<p>The string to convert to sentence case.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toSentenceCase :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toSentenceCase</code> usage example</h4>
+<pre><code class="language-nix">toSentenceCase <h-s>"welcome Home"</h-s>
+=&gt; <h-s>"Welcome home"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.toShellVar'><a href='functions/library/strings/#function-library-lib.strings.toShellVar'>
+<code>lib.strings.toShellVar</code>
+</a></h2>
+<p>Translate a Nix value into a shell variable declaration, with proper escaping.</p>
+<p>The value can be a string (mapped to a regular variable), a list of strings
+(mapped to a Bash-style array) or an attribute set of strings (mapped to a
+Bash-style associative array). Note that &quot;string&quot; includes string-coercible
+values like paths or derivations.</p>
+<p>Strings are translated into POSIX sh-compatible code; lists and attribute sets
+assume a shell that understands Bash syntax (e.g. Bash or ZSH).</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>name</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>value</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toShellVar :: String -&gt; (String | [String] | { [String] :: String }) -&gt; String
+</code></pre>
+</div>
+<div class='mmdoc-section'>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toShellVar</code> usage example</h4>
+<pre><code class="language-nix"><h-s>''
+  </h-s>${toShellVar <h-s>"foo"</h-s> <h-s>"some string"</h-s>}<h-s>
+  [[ "$foo" == "some string" ]]
+''</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.toShellVars'><a href='functions/library/strings/#function-library-lib.strings.toShellVars'>
+<code>lib.strings.toShellVars</code>
+</a></h2>
+<p>Translate an attribute set <code>vars</code> into corresponding shell variable declarations
+using <code>toShellVar</code>.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>vars</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toShellVars :: {
+  [String] :: String | [String] | { [String] :: String };
+} -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toShellVars</code> usage example</h4>
+<pre><code class="language-nix"><h-k>let</h-k>
+  <h-a>foo</h-a> = <h-s>"value"</h-s>;
+  <h-a>bar</h-a> = foo;
+<h-k>in</h-k> <h-s>''
+  </h-s>${toShellVars { <h-k>inherit</h-k> foo bar; }}<h-s>
+  [[ "$foo" == "$bar" ]]
+''</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.toUpper'><a href='functions/library/strings/#function-library-lib.strings.toUpper'>
+<code>lib.strings.toUpper</code>
+</a></h2>
+<p>Converts an ASCII string <code>s</code> to upper-case.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>The string to convert to upper-case.</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>toUpper :: String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.toUpper</code> usage example</h4>
+<pre><code class="language-nix">toUpper <h-s>"home"</h-s>
+=&gt; <h-s>"HOME"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.trim'><a href='functions/library/strings/#function-library-lib.strings.trim'>
+<code>lib.strings.trim</code>
+</a></h2>
+<p>Remove leading and trailing whitespace from a string <code>s</code>.</p>
+<p>Whitespace is defined as any of the following characters:
+&quot; &quot;, &quot;\t&quot; &quot;\r&quot; &quot;\n&quot;</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>The string to trim</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>trim :: String -&gt; String
+</code></pre>
+</div>
+<div class='mmdoc-section'>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.trim</code> usage example</h4>
+<pre><code class="language-nix">trim <h-s>"   hello, world!   "</h-s>
+=&gt; <h-s>"hello, world!"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.trimWith'><a href='functions/library/strings/#function-library-lib.strings.trimWith'>
+<code>lib.strings.trimWith</code>
+</a></h2>
+<p>Remove leading and/or trailing whitespace from a string <code>s</code>.</p>
+<p>To remove both leading and trailing whitespace, you can also use <a href="functions/library/strings/#function-library-lib.strings.trim"><code>trim</code></a></p>
+<p>Whitespace is defined as any of the following characters:
+&quot; &quot;, &quot;\t&quot; &quot;\r&quot; &quot;\n&quot;</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>config</code> (Attribute set)</p>
+</dt>
+<dd>
+<p><code>start</code></p>
+</dd>
+<dd>
+<p>Whether to trim leading whitespace (<code>false</code> by default)</p>
+</dd>
+<dd>
+<p><code>end</code></p>
+</dd>
+<dd>
+<p>Whether to trim trailing whitespace (<code>false</code> by default)</p>
+</dd>
+<dt>
+<p><code>s</code></p>
+</dt>
+<dd>
+<p>The string to trim</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>trimWith :: { start :: Bool; end :: Bool; } -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.trimWith</code> usage example</h4>
+<pre><code class="language-nix">trimWith { <h-a>start</h-a> = <h-n>true</h-n>; } <h-s>"   hello, world!   "</h-s>}
+=&gt; <h-s>"hello, world!   "</h-s>
+
+trimWith { <h-a>end</h-a> = <h-n>true</h-n>; } <h-s>"   hello, world!   "</h-s>}
+=&gt; <h-s>"   hello, world!"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.versionAtLeast'><a href='functions/library/strings/#function-library-lib.strings.versionAtLeast'>
+<code>lib.strings.versionAtLeast</code>
+</a></h2>
+<p>Returns true if string <code>v1</code> denotes a version equal to or newer than <code>v2</code>.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>v1</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>v2</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>versionAtLeast :: String -&gt; String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.versionAtLeast</code> usage example</h4>
+<pre><code class="language-nix">versionAtLeast <h-s>"1.1"</h-s> <h-s>"1.0"</h-s>
+=&gt; <h-n>true</h-n>
+versionAtLeast <h-s>"1.1"</h-s> <h-s>"1.1"</h-s>
+=&gt; <h-n>true</h-n>
+versionAtLeast <h-s>"1.1"</h-s> <h-s>"1.2"</h-s>
+=&gt; <h-n>false</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.versionOlder'><a href='functions/library/strings/#function-library-lib.strings.versionOlder'>
+<code>lib.strings.versionOlder</code>
+</a></h2>
+<p>Returns true if string <code>v1</code> denotes a version older than <code>v2</code>.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>v1</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>v2</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+</div>
+<div class='mmdoc-section'>
+<h3>Type</h3>
+<pre><code>versionOlder :: String -&gt; String -&gt; Bool
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.versionOlder</code> usage example</h4>
+<pre><code class="language-nix">versionOlder <h-s>"1.1"</h-s> <h-s>"1.2"</h-s>
+=&gt; <h-n>true</h-n>
+versionOlder <h-s>"1.1"</h-s> <h-s>"1.1"</h-s>
+=&gt; <h-n>false</h-n>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.withFeature'><a href='functions/library/strings/#function-library-lib.strings.withFeature'>
+<code>lib.strings.withFeature</code>
+</a></h2>
+<p>Create an <code>&quot;--{with,without}-&lt;feature&gt;&quot;</code> string that can be passed to
+standard GNU Autoconf scripts.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>withFeature :: Bool -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.withFeature</code> usage example</h4>
+<pre><code class="language-nix">withFeature <h-n>true</h-n> <h-s>"shared"</h-s>
+=&gt; <h-s>"--with-shared"</h-s>
+withFeature <h-n>false</h-n> <h-s>"shared"</h-s>
+=&gt; <h-s>"--without-shared"</h-s>
+</code></pre>
+</div>
+<h2 id='function-library-lib.strings.withFeatureAs'><a href='functions/library/strings/#function-library-lib.strings.withFeatureAs'>
+<code>lib.strings.withFeatureAs</code>
+</a></h2>
+<p>Create an <code>&quot;--{with-&lt;feature&gt;=&lt;value&gt;,without-&lt;feature&gt;}&quot;</code> string that can be passed to
+standard GNU Autoconf scripts.</p>
+<h3>Inputs</h3>
+<dl>
+<dt>
+<p><code>flag</code></p>
+</dt>
+<dd>
+<p>1. Function argument</p>
+</dd>
+<dt>
+<p><code>feature</code></p>
+</dt>
+<dd>
+<p>2. Function argument</p>
+</dd>
+<dt>
+<p><code>value</code></p>
+</dt>
+<dd>
+<p>3. Function argument</p>
+</dd>
+</dl>
+<h3>Type</h3>
+<pre><code>withFeatureAs :: Bool -&gt; String -&gt; String -&gt; String
+</code></pre>
+<h3>Examples</h3>
+<div class='admonition example'><p class='title'>Example</p>
+<h4><code>lib.strings.withFeatureAs</code> usage example</h4>
+<pre><code class="language-nix">withFeatureAs <h-n>true</h-n> <h-s>"shared"</h-s> <h-s>"foo"</h-s>
+=&gt; <h-s>"--with-shared=foo"</h-s>
+withFeatureAs <h-n>false</h-n> <h-s>"shared"</h-s> (<h-n>throw</h-n> <h-s>"ignored"</h-s>)
+=&gt; <h-s>"--without-shared"</h-s>
+</code></pre>
+</div>
+</div>
+
+        <nav class='chapter-pagination' aria-label='Chapter pagination'>
+          <a class='chapter-pagination-link chapter-pagination-previous' href='functions/library/attrsets/#sec-functions-library-attrsets'><span class='chapter-pagination-label'>Previous</span><span class='chapter-pagination-title'>lib.attrsets: attribute set functions</span></a>
+          <a class='chapter-pagination-link chapter-pagination-next' href='functions/library/versions/#sec-functions-library-versions'><span class='chapter-pagination-label'>Next</span><span class='chapter-pagination-title'>lib.versions: version string functions</span></a>
+        </nav>
+        </main>
+      </div>
+    </section>
+<script defer src='mmdoc.37113aaaa405a70a.js'></script>
+<script defer src='mmdoc_search.a8144dca3a22a19a.js' data-search-index='search_index.576a3f76893ceca0.js' data-fuse='fuse.basic.min.296619aed362de6d.js'></script>
+  </div>
+  </body>
+</html>
